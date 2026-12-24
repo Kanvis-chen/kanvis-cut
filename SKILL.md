@@ -1,9 +1,9 @@
 ---
 name: kanvis-director
-description: Kanvis AI 口播导演与分镜 Skill（Vox 杂志编辑部风）。输入口播逐字稿、SRT 字幕或选题大纲，自动完成情绪/节拍切分，从 50 套 100% 独立原创 Vox 杂志风口播镜头（KV-01 ～ KV-50）中精准选镜，输出完整分镜表与可执行动效指令。
+description: Kanvis AI 口播导演与分镜 Skill（编辑部杂志风）。输入口播逐字稿、SRT 字幕或选题大纲，自动完成情绪/节拍切分，从 50 套 100% 独立原创编辑部杂志风口播镜头（KV-01 ～ KV-50）中精准选镜，输出完整分镜表与可执行动效指令。
 ---
 
-# Kanvis Editorial Director · AI 口播导演 Skill（50 套 Vox 杂志风原创镜头）
+# Kanvis Editorial Director · AI 口播导演 Skill（50 套编辑部杂志风原创镜头）
 
 > **在线交互体验全部 50 套原创镜头（60fps 实时渲染 + 0.3x 慢放）**：https://kanvis-chen.github.io/kanvis-site/motion-templates/  
 > **Kanvis 官网与开源工作台**：https://kanvis-chen.github.io/kanvis-site/ · https://github.com/Kanvis-chen/kanvis-studio-3.0
@@ -30,7 +30,7 @@ description: Kanvis AI 口播导演与分镜 Skill（Vox 杂志编辑部风）�
 
 ---
 
-## 三、Kanvis 原创 50 套 Vox 杂志风口播镜头速查表
+## 三、Kanvis 原创 50 套编辑部杂志风口播镜头速查表
 
 ### 运镜与空间（9 套）
 
