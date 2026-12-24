@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kanvis Director v2.0 — Deterministic Stage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+  #stage {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  /* 3 Original Kanvis Skins */
+  #stage[data-skin="obsidian"] {
+    --bg: #070B14;
+    --bg2: #0E1628;
+    --surface: rgba(17, 25, 44, 0.78);
+    --surface-solid: #11192C;
+    --border: rgba(148, 163, 184, 0.22);
+    --ink: #F8FAFC;
+    --muted: #94A3B8;
+    --accent: #6366F1;
+    --accent2: #10B981;
+    --accent-soft: rgba(99, 102, 241, 0.18);
+    --warn: #F43F5E;
+    --glow1: rgba(99, 102, 241, 0.34);
+    --glow2: rgba(16, 185, 129, 0.24);
+    --grid: rgba(255, 255, 255, 0.035);
+    --shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+    --highlight-bg: rgba(99, 102, 241, 0.32);
+    --highlight-ink: #E0E7FF;
+  }
+  #stage[data-skin="editorial"] {
+    --bg: #F4EFE6;
+    --bg2: #EAE2D3;
+    --surface: rgba(255, 253, 248, 0.92);
+    --surface-solid: #FFFDF8;
+    --border: rgba(28, 36, 30, 0.16);
+    --ink: #161C18;
+    --muted: #556058;
+    --accent: #1E5A3E;
+    --accent2: #D97706;
+    --accent-soft: rgba(30, 90, 62, 0.12);
+    --warn: #B91C1C;
+    --glow1: rgba(30, 90, 62, 0.16);
+    --glow2: rgba(217, 119, 6, 0.14);
+    --grid: rgba(22, 28, 24, 0.045);
+    --shadow: 0 28px 64px rgba(22, 28, 24, 0.14);
+    --highlight-bg: #FDE047;
+    --highlight-ink: #161C18;
+  }
+  #stage[data-skin="swiss"] {
+    --bg: #FAFAFA;
+    --bg2: #F0F0F0;
+    --surface: rgba(255, 255, 255, 0.96);
+    --surface-solid: #FFFFFF;
+    --border: rgba(15, 15, 15, 0.18);
+    --ink: #0B0B0B;
+    --muted: #525252;
+    --accent: #E11D48;
+    --accent2: #111111;
+    --accent-soft: rgba(225, 29, 72, 0.12);
+    --warn: #E11D48;
+    --glow1: rgba(225, 29, 72, 0.14);
+    --glow2: rgba(15, 15, 15, 0.08);
+    --grid: rgba(0, 0, 0, 0.045);
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+    --highlight-bg: #E11D48;
+    --highlight-ink: #FFFFFF;
+  }
+
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none;
+  }
+  .bg-glow-1 {
+    position: absolute; top: -18%; left: -10%;
+    width: 62%; height: 68%;
+    background: radial-gradient(circle, var(--glow1) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .bg-glow-2 {
+    position: absolute; bottom: -20%; right: -10%;
+    width: 60%; height: 68%;
+    background: radial-gradient(circle, var(--glow2) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .bg-grain {
+    position: absolute; inset: 0; opacity: 0.04; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Subtle editorial frame rails */
+  .hud-top {
+    position: absolute; top: 3.6%; left: 4.5%; right: 4.5%;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 30; font-size: 15px; font-weight: 700; letter-spacing: 1.6px;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .hud-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+  }
+  .hud-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .progress-rail {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 5px;
+    background: var(--border); z-index: 40;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  #scene-root {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8% 6%;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(22px);
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--border);
+    font-size: 16px; font-weight: 800; letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+  .subtitle-bar {
+    position: absolute; left: 6%; right: 6%; bottom: 6.5%;
+    z-index: 35; text-align: center; pointer-events: none;
+  }
+  #stage[data-portrait="1"] .subtitle-bar { bottom: 23%; }
+  .subtitle-text {
+    display: inline-block;
+    padding: 10px 22px; border-radius: 12px;
+    background: rgba(7, 11, 20, 0.72);
+    color: #FFFFFF; font-size: 32px; font-weight: 800;
+    line-height: 1.35; letter-spacing: 0.5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+  }
+  #stage[data-portrait="1"] .subtitle-text { font-size: 38px; }
+</style>
+</head>
+<body>
+<div id="stage" data-skin="obsidian" data-portrait="0">
+  <div class="bg-grid" id="bgGrid"></div>
+  <div class="bg-glow-1" id="bgGlow1"></div>
+  <div class="bg-glow-2" id="bgGlow2"></div>
+  <div class="bg-grain"></div>
+
+  <div class="hud-top">
+    <div class="hud-pill"><span class="hud-dot"></span><span id="hudBrand">KANVIS DIRECTOR</span></div>
+    <div class="hud-pill"><span id="hudShotCode">KD-01</span></div>
+  </div>
+
+  <div id="scene-root"></div>
+
+  <div class="subtitle-bar" id="subBar" style="display:none;">
+    <span class="subtitle-text" id="subText"></span>
+  </div>
+  <div class="progress-rail"><div class="progress-fill" id="progFill"></div></div>
+</div>
+
+<script>
+// Deterministic easing math (no requestAnimationFrame, 100% seek-safe)
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t));
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeOutBack = t => {
+  const x = clamp(t);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+const easeInOutCubic = t => {
+  const x = clamp(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let PLAN = {
+  brand: "KANVIS DIRECTOR",
+  skin: "obsidian",
+  aspect: "16:9",
+  duration: 12,
+  subtitles: [],
+  shots: []
+};
+
+window.setPlan = function(plan) {
+  PLAN = Object.assign({}, PLAN, plan || {});
+  const stage = document.getElementById("stage");
+  stage.dataset.skin = PLAN.skin || "obsidian";
+  stage.dataset.portrait = (PLAN.aspect === "9:16") ? "1" : "0";
+  document.getElementById("hudBrand").textContent = PLAN.brand || "KANVIS DIRECTOR";
+};
+
+function renderShotHTML(shot, u, localT, isPortrait) {
+  const id = shot.shot || "KD-01";
+  const d = shot.data || {};
+  const skin = PLAN.skin || "obsidian";
+  const titleSize = isPortrait ? 68 : 78;
+  const subSize = isPortrait ? 28 : 26;
+
+  // Exit fade in final 12% of shot
+  const enter = easeOutExpo(clamp(u / 0.24));
+  const exit = u > 0.88 ? 1 - easeOutCubic((u - 0.88) / 0.12) : 1;
+  const alpha = clamp(enter * exit);
+
+  if (id === "KD-01") {
+    // Hero Opening Depth Title
+    const y = lerp(52, 0, enter);
+    const scale = lerp(0.94, 1.0, enter) * lerp(1.0, 1.03, u);
+    const ruleW = lerp(0, 140, easeOutExpo(clamp((u - 0.12) / 0.25)));
+    return `
+      <div style="width:100%;max-width:${isPortrait?'920px':'1380px'};text-align:center;opacity:${alpha};transform:translateY(${y}px) scale(${scale});">
+        <div class="kicker" style="margin-bottom:28px;">${esc(d.kicker || 'KANVIS STUDIO · AI DIRECTOR')}</div>
+        <h1 style="font-size:${titleSize}px;font-weight:900;line-height:1.14;letter-spacing:-1.5px;margin-bottom:26px;">
+          ${esc(d.title || '20 分钟自动剪完一条大片')}
+        </h1>
+        <div style="width:${ruleW}px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin:0 auto 28px;"></div>
+        <p style="font-size:${subSize}px;color:var(--muted);font-weight:600;max-width:960px;margin:0 auto;line-height:1.55;">
+          ${esc(d.subtitle || '确定性帧时钟 · 3 套原创电影级皮肤 · 60fps 无损直出')}
+        </p>
+      </div>`;
+  }
+
+  if (id === "KD-02") {
+    // Metric Counter Slam
+    const target = Number(d.value ?? 8000);
+    const prefix = d.prefix ?? "¥";
+    const suffix = d.suffix ?? "/月";
+    const cur = Math.round(lerp(0, target, easeOutExpo(clamp(u / 0.55))));
+    const badgePop = easeOutBack(clamp((u - 0.35) / 0.22));
+    return `
+      <div class="card" style="width:${isPortrait?'92%':'78%'};padding:${isPortrait?'72px 48px':'68px 80px'};text-align:center;opacity:${alpha};transform:scale(${lerp(0.92,1,enter)});">
+        <div class="kicker" style="margin-bottom:22px;">${esc(d.kicker || 'COST BREAKDOWN')}</div>
+        <div style="font-size:${isPortrait?'138px':'164px'};font-weight:950;line-height:1.0;letter-spacing:-4px;font-variant-numeric:tabular-nums;color:var(--ink);">
+          <span style="color:var(--accent);font-size:0.65em;vertical-align:top;margin-right:4px;">${esc(prefix)}</span>${cur.toLocaleString()}<span style="font-size:0.34em;color:var(--muted);margin-left:8px;font-weight:800;">${esc(suffix)}</span>
+        </div>
+        <div style="margin-top:28px;font-size:${subSize}px;font-weight:700;color:var(--muted);">${esc(d.label || '传统全职剪辑人力成本，被 AI 自动化流水线彻底替代')}</div>
+        <div style="margin-top:26px;display:inline-block;padding:10px 22px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:20px;font-weight:800;transform:scale(${badgePop});">
+          ${esc(d.delta || '↓ 成本直降 95% · 效率提升 12 倍')}
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-03") {
+    // 3D Glass Card Stack
+    const items = d.items || [
+      { tag: "01", title: "拖进原片", desc: "自动语音转写，精准剔除气口与口水词" },
+      { tag: "02", title: "智能配镜", desc: "按情绪节拍自动调用 15 套旗舰级电影动效" },
+      { tag: "03", title: "全网分发", desc: "一稿同步小红书、公众号、抖音、快手与 B站" }
+    ];
+    const cols = isPortrait ? "1fr" : "repeat(3, 1fr)";
+    const cardsHtml = items.slice(0, 3).map((it, i) => {
+      const p = easeOutExpo(clamp((u - i * 0.12) / 0.28));
+      const ty = lerp(64, 0, p);
+      return `
+        <div class="card" style="padding:38px 34px;opacity:${p * exit};transform:translateY(${ty}px);display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:20px;font-weight:900;color:var(--accent);letter-spacing:1px;">${esc(it.tag || '0'+(i+1))}</span>
+            <span style="width:36px;height:6px;border-radius:99px;background:var(--accent2);opacity:0.85;"></span>
+          </div>
+          <div style="font-size:34px;font-weight:900;line-height:1.25;">${esc(it.title)}</div>
+          <div style="font-size:21px;color:var(--muted);line-height:1.6;font-weight:500;">${esc(it.desc)}</div>
+        </div>`;
+    }).join("");
+    return `
+      <div style="width:100%;max-width:1520px;opacity:${exit};">
+        <div style="margin-bottom:34px;display:flex;align-items:center;justify-content:space-between;">
+          <h2 style="font-size:${isPortrait?'48px':'52px'};font-weight:900;letter-spacing:-1px;">${esc(d.title || '三步跑通自动化内容产线')}</h2>
+          <span class="kicker">${esc(d.kicker || '3-STEP ENGINE')}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:${cols};gap:26px;">${cardsHtml}</div>
+      </div>`;
+  }
+
+  if (id === "KD-04") {
+    // Split Before/After Compare
+    const pLeft = easeOutExpo(clamp(u / 0.25));
+    const pRight = easeOutExpo(clamp((u - 0.16) / 0.28));
+    const grid = isPortrait ? "1fr" : "1fr 1fr";
+    return `
+      <div style="width:100%;max-width:1480px;display:grid;grid-template-columns:${grid};gap:30px;opacity:${exit};">
+        <div class="card" style="padding:46px 42px;opacity:${pLeft};transform:translateX(${lerp(-48,0,pLeft)}px);border-top:6px solid var(--warn);">
+          <div style="font-size:17px;font-weight:900;color:var(--warn);letter-spacing:1.2px;margin-bottom:16px;">✕ ${esc(d.leftTag || '传统手工剪辑')}</div>
+          <div style="font-size:40px;font-weight:900;margin-bottom:22px;line-height:1.2;">${esc(d.leftTitle || '拍 5 分钟，剪 4 小时')}</div>
+          <p style="font-size:22px;color:var(--muted);line-height:1.7;">${esc(d.leftDesc || '手动删气口、逐字校对字幕、到处找素材做封面，熬到凌晨发出去只有 200 播放。')}</p>
+        </div>
+        <div class="card" style="padding:46px 42px;opacity:${pRight};transform:translateX(${lerp(48,0,pRight)}px);border-top:6px solid var(--accent2);">
+          <div style="font-size:17px;font-weight:900;color:var(--accent2);letter-spacing:1.2px;margin-bottom:16px;">✓ ${esc(d.rightTag || 'KANVIS AI 流水线')}</div>
+          <div style="font-size:40px;font-weight:900;margin-bottom:22px;line-height:1.2;">${esc(d.rightTitle || '丢进原片，20 分钟直出')}</div>
+          <p style="font-size:22px;color:var(--muted);line-height:1.7;">${esc(d.rightDesc || 'AI 自动完成剪辑、字幕、动效、封面，一键同步 5 大平台，一个人顶一支内容团队。')}</p>
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-05") {
+    // Editorial Highlighter Quote Card
+    const sweep = easeOutExpo(clamp((u - 0.22) / 0.36));
+    const bgSize = `${Math.round(sweep * 100)}% 100%`;
+    return `
+      <div class="card" style="width:${isPortrait?'92%':'82%'};padding:${isPortrait?'64px 48px':'66px 76px'};opacity:${alpha};transform:translateY(${lerp(36,0,enter)}px);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;border-bottom:1px solid var(--border);padding-bottom:18px;">
+          <span style="font-size:17px;font-weight:800;color:var(--muted);letter-spacing:1px;">${esc(d.source || 'KANVIS COMMERCIAL REPORT · 2026')}</span>
+          <span class="kicker">${esc(d.kicker || 'KEY INSIGHT')}</span>
+        </div>
+        <p style="font-size:${isPortrait?'42px':'44px'};font-weight:800;line-height:1.58;color:var(--ink);">
+          ${esc(d.lead || '工具本身从不直接产钱，真正拉开差距的是：')}
+          <span style="padding:4px 10px;border-radius:8px;color:var(--highlight-ink);background-image:linear-gradient(var(--highlight-bg),var(--highlight-bg));background-repeat:no-repeat;background-size:${bgSize};">${esc(d.highlight || '把 80% 重复苦活交给 AI，全力押注流量与成交闭环')}</span>
+        </p>
+      </div>`;
+  }
+
+  if (id === "KD-06") {
+    // Terminal Build Flow
+    const lines = d.lines || [
+      "$ kanvis-director render --skin obsidian --fps 60",
+      "[1/4] Parsing SRT timestamps & beat anchors... OK (14 beats)",
+      "[2/4] Composing 15 flagship HTML/CSS scenes... OK",
+      "[3/4] Piping lossless CDP frames -> FFmpeg H.264... 100%",
+      "[4/4] QA Gate PASS: 0 dead frames | -14.0 LUFS | Ready!"
+    ];
+    const shown = Math.max(1, Math.floor(lerp(1, lines.length + 0.99, clamp(u / 0.72))));
+    const htmlLines = lines.slice(0, shown).map((ln, idx) => {
+      const col = idx === 0 ? "#E2E8F0" : (idx === lines.length - 1 ? "#34D399" : "#93C5FD");
+      return `<div style="margin:12px 0;color:${col};">${esc(ln)}</div>`;
+    }).join("");
+    return `
+      <div style="width:${isPortrait?'94%':'80%'};background:#0B1120;border:1px solid rgba(148,163,184,0.28);border-radius:20px;box-shadow:0 36px 90px rgba(0,0,0,0.65);overflow:hidden;opacity:${alpha};transform:scale(${lerp(0.95,1,enter)});">
+        <div style="height:46px;background:#1E293B;padding:0 20px;display:flex;align-items:center;gap:10px;">
+          <span style="width:13px;height:13px;border-radius:50%;background:#EF4444;"></span>
+          <span style="width:13px;height:13px;border-radius:50%;background:#F59E0B;"></span>
+          <span style="width:13px;height:13px;border-radius:50%;background:#22C55E;"></span>
+          <span style="margin-left:14px;color:#94A3B8;font-size:15px;font-weight:700;font-family:Consolas,monospace;">kanvis-director — zsh</span>
+        </div>
+        <div style="padding:36px 40px;font-family:'SFMono-Regular',Consolas,monospace;font-size:${isPortrait?'22px':'24px'};line-height:1.7;min-height:340px;">
+          ${htmlLines}
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-07") {
+    // Pipeline Node Flow
+    const nodes = d.nodes || [
+      { n: "01", t: "输入文稿/原片", s: "口播 / 公众号 / 录屏" },
+      { n: "02", t: "AI 导演编排", s: "节拍切分 + 皮肤渲染" },
+      { n: "03", t: "60fps 成片交付", s: "5 平台同步 + 商业转化" }
+    ];
+    const lineP = easeOutExpo(clamp((u - 0.15) / 0.45));
+    const cards = nodes.map((nd, i) => {
+      const p = easeOutBack(clamp((u - i * 0.14) / 0.26));
+      return `
+        <div class="card" style="padding:34px 28px;text-align:center;flex:1;opacity:${clamp(p)*exit};transform:scale(${lerp(0.88,1,p)});">
+          <div style="width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">${esc(nd.n)}</div>
+          <div style="font-size:28px;font-weight:900;margin-bottom:10px;">${esc(nd.t)}</div>
+          <div style="font-size:19px;color:var(--muted);">${esc(nd.s)}</div>
+        </div>`;
+    }).join(`<div style="width:${isPortrait?'4px':'56px'};height:${isPortrait?'42px':'4px'};background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(${lineP});border-radius:99px;align-self:center;"></div>`);
+    return `
+      <div style="width:100%;max-width:1460px;opacity:${exit};">
+        <div style="text-align:center;margin-bottom:44px;">
+          <div class="kicker" style="margin-bottom:16px;">${esc(d.kicker || 'AUTOMATION PIPELINE')}</div>
+          <h2 style="font-size:48px;font-weight:900;">${esc(d.title || '从原始素材到商业闭环的自动流水线')}</h2>
+        </div>
+        <div style="display:flex;flex-direction:${isPortrait?'column':'row'};align-items:stretch;gap:14px;">${cards}</div>
+      </div>`;
+  }
+
+  if (id === "KD-08") {
+    // Bar Chart Growth
+    const bars = d.bars || [
+      { l: "第1周", v: 22 }, { l: "第2周", v: 38 }, { l: "第3周", v: 55 },
+      { l: "第4周", v: 74 }, { l: "第5周", v: 96, hi: true }
+    ];
+    const barHtml = bars.map((b, i) => {
+      const p = easeOutExpo(clamp((u - i * 0.08) / 0.36));
+      const h = Math.round(b.v * 3.4 * p);
+      const bg = b.hi ? "linear-gradient(180deg,var(--accent2),var(--accent))" : "var(--accent-soft)";
+      const border = b.hi ? "none" : "1px solid var(--border)";
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:380px;">
+          <div style="font-size:24px;font-weight:900;margin-bottom:12px;color:${b.hi?'var(--accent2)':'var(--muted)'};opacity:${p};">${Math.round(b.v * p)}%</div>
+          <div style="width:72%;height:${h}px;background:${bg};border:${border};border-radius:14px 14px 4px 4px;"></div>
+          <div style="margin-top:16px;font-size:20px;font-weight:700;color:var(--muted);">${esc(b.l)}</div>
+        </div>`;
+    }).join("");
+    return `
+      <div class="card" style="width:${isPortrait?'94%':'82%'};padding:52px 58px;opacity:${alpha};">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+          <h2 style="font-size:40px;font-weight:900;">${esc(d.title || 'AI 矩阵日更效率增长曲线')}</h2>
+          <span class="kicker">${esc(d.kicker || 'DATA PROOF')}</span>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:24px;border-bottom:2px solid var(--border);padding-bottom:10px;">${barHtml}</div>
+      </div>`;
+  }
+
+  if (id === "KD-09") {
+    // Line Chart Inflection (SVG)
+    const p = easeOutExpo(clamp(u / 0.65));
+    const dashLen = 1100;
+    const offset = Math.round(dashLen * (1 - p));
+    const dotScale = easeOutBack(clamp((u - 0.52) / 0.22));
+    return `
+      <div class="card" style="width:${isPortrait?'94%':'82%'};padding:52px 58px;opacity:${alpha};">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;">
+          <h2 style="font-size:40px;font-weight:900;">${esc(d.title || '内容资产复利拐点')}</h2>
+          <span class="kicker">${esc(d.kicker || 'COMPOUNDING')}</span>
+        </div>
+        <svg viewBox="0 0 1000 360" style="width:100%;height:auto;overflow:visible;">
+          <line x1="40" y1="320" x2="960" y2="320" stroke="var(--border)" stroke-width="2" />
+          <line x1="40" y1="210" x2="960" y2="210" stroke="var(--border)" stroke-width="1" stroke-dasharray="6 8" />
+          <line x1="40" y1="100" x2="960" y2="100" stroke="var(--border)" stroke-width="1" stroke-dasharray="6 8" />
+          <path d="M 50 300 C 260 295, 420 265, 580 190 C 710 130, 820 70, 940 35"
+                fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="${dashLen}" stroke-dashoffset="${offset}" />
+          <g transform="translate(580,190) scale(${dotScale})">
+            <circle r="22" fill="var(--accent-soft)" />
+            <circle r="10" fill="var(--accent2)" />
+            <rect x="-110" y="-68" width="220" height="44" rx="10" fill="var(--surface-solid)" stroke="var(--accent2)" stroke-width="2" />
+            <text x="0" y="-40" text-anchor="middle" fill="var(--ink)" font-size="20" font-weight="800">${esc(d.inflection || '私域转化爆发点')}</text>
+          </g>
+        </svg>
+      </div>`;
+  }
+
+  if (id === "KD-10") {
+    // Spotlight List Focus
+    const rows = d.rows || [
+      "01 · 选题切大人群痛点，拒绝自嗨技术黑话",
+      "02 · 免费软件/Skill 做强钩子，零广告感引流",
+      "03 · 关注自动回复微信号，两步锁死精准私域",
+      "04 · 399 永久商业化体系社群承接高复利成交"
+    ];
+    const activeIdx = Math.min(rows.length - 1, Math.floor(u * rows.length * 1.15));
+    const listHtml = rows.map((r, i) => {
+      const active = i === activeIdx;
+      return `
+        <div style="padding:24px 30px;border-radius:16px;margin:14px 0;font-size:${isPortrait?'26px':'28px'};font-weight:${active?900:600};
+          background:${active?'var(--accent-soft)':'transparent'};
+          border:1px solid ${active?'var(--accent)':'var(--border)'};
+          opacity:${active?1:0.42};transform:translateX(${active?14:0}px);transition:none;">
+          ${esc(r)}
+        </div>`;
+    }).join("");
+    return `
+      <div class="card" style="width:${isPortrait?'94%':'80%'};padding:48px 54px;opacity:${alpha};">
+        <div class="kicker" style="margin-bottom:22px;">${esc(d.kicker || 'CHECKLIST SPOTLIGHT')}</div>
+        ${listHtml}
+      </div>`;
+  }
+
+  if (id === "KD-11") {
+    // 3D Flip Myth vs Truth
+    const flipP = easeInOutCubic(clamp((u - 0.34) / 0.28));
+    const isBack = flipP >= 0.5;
+    const deg = isBack ? lerp(90, 0, (flipP - 0.5) * 2) : lerp(0, 90, flipP * 2);
+    const borderCol = isBack ? "var(--accent2)" : "var(--warn)";
+    const tag = isBack ? (d.backTag || "✓ 真实商业规律") : (d.frontTag || "✕ 常见认知误区");
+    const headline = isBack ? (d.backTitle || "先搭变现闭环，再用 AI 把产能放大 10 倍") : (d.frontTitle || "囤 100 个 AI 工具就能自动躺赚");
+    return `
+      <div style="width:${isPortrait?'92%':'76%'};perspective:1200px;opacity:${alpha};">
+        <div class="card" style="padding:74px 64px;text-align:center;border-top:8px solid ${borderCol};transform:rotateY(${deg}deg);">
+          <div style="font-size:22px;font-weight:900;color:${borderCol};margin-bottom:24px;letter-spacing:1.4px;">${esc(tag)}</div>
+          <div style="font-size:${isPortrait?'50px':'54px'};font-weight:950;line-height:1.28;">${esc(headline)}</div>
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-12") {
+    // Stamp Verdict Slam
+    const stampP = easeOutExpo(clamp((u - 0.28) / 0.16));
+    const slamScale = lerp(2.8, 1.0, stampP);
+    const shake = (u > 0.42 && u < 0.52) ? Math.sin((u - 0.42) * 240) * 8 : 0;
+    return `
+      <div class="card" style="position:relative;width:${isPortrait?'92%':'78%'};padding:72px 66px;opacity:${alpha};transform:translate(${shake}px, ${-shake*0.6}px);">
+        <div class="kicker" style="margin-bottom:20px;">${esc(d.kicker || 'FINAL VERDICT')}</div>
+        <h2 style="font-size:${isPortrait?'48px':'54px'};font-weight:950;line-height:1.25;margin-bottom:18px;">${esc(d.title || '别再手搓 4 小时剪辑了')}</h2>
+        <p style="font-size:24px;color:var(--muted);line-height:1.6;">${esc(d.desc || '用标准化 AI 工作流拿下产能红利，把省下来的时间全部投入高价值商业变现。')}</p>
+        <div style="position:absolute;right:56px;bottom:42px;padding:12px 28px;border:5px solid var(--warn);border-radius:12px;color:var(--warn);font-size:34px;font-weight:950;letter-spacing:3px;opacity:${stampP};transform:rotate(-12deg) scale(${slamScale});">
+          ${esc(d.stamp || 'VERIFIED · 实测通过')}
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-13") {
+    // Infinite Canvas Camera Pan
+    const panX = lerp(180, -180, easeInOutCubic(u));
+    const stops = d.stops || [
+      { n: "STAGE 01", t: "公域选题破冰" },
+      { n: "STAGE 02", t: "自动回复锁粉" },
+      { n: "STAGE 03", t: "399 体系转化" }
+    ];
+    const items = stops.map((s, i) => `
+      <div class="card" style="min-width:440px;padding:44px 38px;border-top:5px solid ${i===1?'var(--accent)':'var(--accent2)'};">
+        <div style="font-size:16px;font-weight:900;color:var(--accent);letter-spacing:1.5px;margin-bottom:14px;">${esc(s.n)}</div>
+        <div style="font-size:36px;font-weight:900;">${esc(s.t)}</div>
+      </div>`).join("");
+    return `
+      <div style="width:100%;overflow:hidden;opacity:${alpha};">
+        <div style="display:flex;gap:36px;justify-content:center;transform:translateX(${panX}px);">${items}</div>
+      </div>`;
+  }
+
+  if (id === "KD-14") {
+    // UI Mockup Feature Spotlight
+    const zoom = lerp(0.96, 1.03, easeOutCubic(u));
+    return `
+      <div class="card" style="width:${isPortrait?'94%':'84%'};padding:26px;opacity:${alpha};transform:scale(${zoom});">
+        <div style="display:flex;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:24px;">
+          <span style="width:12px;height:12px;border-radius:50%;background:#EF4444;"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#F59E0B;"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#22C55E;"></span>
+          <span style="margin-left:12px;font-size:16px;font-weight:800;color:var(--muted);">${esc(d.windowTitle || 'Kanvis Studio 3.0 · Live Workbench')}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:24px;align-items:center;">
+          <div style="padding:36px;border-radius:16px;background:var(--bg2);border:1px solid var(--border);">
+            <div class="kicker" style="margin-bottom:16px;">${esc(d.kicker || 'LIVE FEATURE')}</div>
+            <div style="font-size:38px;font-weight:900;line-height:1.25;margin-bottom:14px;">${esc(d.title || '双击启动，免配代码环境')}</div>
+            <div style="font-size:21px;color:var(--muted);line-height:1.6;">${esc(d.desc || 'Win / Mac 双端原生安装包，拖进原片即可自动完成字幕、动效与导出。')}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="padding:20px 22px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent);font-size:20px;font-weight:800;">✓ 7 轨自动时间线装配</div>
+            <div style="padding:20px 22px;border-radius:14px;background:var(--bg2);border:1px solid var(--border);font-size:20px;font-weight:700;">✓ 60fps 无损直出无水印</div>
+            <div style="padding:20px 22px;border-radius:14px;background:var(--bg2);border:1px solid var(--border);font-size:20px;font-weight:700;">✓ 直连 5 平台一键分发</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // KD-15 Closing CTA Lockup
+  const ctaPop = easeOutBack(clamp((u - 0.18) / 0.28));
+  return `
+    <div style="width:100%;max-width:1200px;text-align:center;opacity:${alpha};transform:scale(${lerp(0.94,1,enter)});">
+      <div class="kicker" style="margin-bottom:24px;">${esc(d.kicker || 'NEXT STEP')}</div>
+      <h2 style="font-size:${isPortrait?'62px':'70px'};font-weight:950;line-height:1.18;margin-bottom:26px;">${esc(d.title || '关注「康哥笔记」，回复【剪辑】领取')}</h2>
+      <p style="font-size:${subSize}px;color:var(--muted);margin-bottom:36px;">${esc(d.subtitle || '免费开源工具 + 399 永久商业化体系，带你从 0 跑通一人公司变现闭环')}</p>
+      <div style="display:inline-block;padding:18px 42px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#FFFFFF;font-size:26px;font-weight:900;box-shadow:0 20px 50px var(--glow1);transform:scale(${ctaPop});">
+        ${esc(d.cta || 'KANVIS-CHEN.GITHUB.IO/KANVIS-SITE')}
+      </div>
+    </div>`;
+}
+
+window.renderAt = function(t) {
+  const total = Math.max(0.1, Number(PLAN.duration) || 12);
+  const tc = clamp(t, 0, total);
+  const stage = document.getElementById("stage");
+  const isPortrait = stage.dataset.portrait === "1";
+
+  // Subtle ambient motion
+  document.getElementById("bgGlow1").style.transform = `translate(${Math.sin(tc * 0.4) * 32}px, ${Math.cos(tc * 0.35) * 24}px)`;
+  document.getElementById("bgGlow2").style.transform = `translate(${Math.cos(tc * 0.3) * 28}px, ${Math.sin(tc * 0.4) * 24}px)`;
+  document.getElementById("progFill").style.width = `${(tc / total * 100).toFixed(2)}%`;
+
+  // Active shot
+  const shots = PLAN.shots || [];
+  let active = shots[shots.length - 1] || { shot: "KD-01", start: 0, end: total, data: {} };
+  for (const s of shots) {
+    if (tc >= s.start && tc <= s.end) { active = s; break; }
+  }
+  const dur = Math.max(0.1, (active.end - active.start));
+  const localT = clamp(tc - active.start, 0, dur);
+  const u = clamp(localT / dur);
+
+  document.getElementById("hudShotCode").textContent = `${active.shot || 'KD-01'} · ${(active.skin || PLAN.skin || 'obsidian').toUpperCase()}`;
+  if (active.skin && stage.dataset.skin !== active.skin) {
+    stage.dataset.skin = active.skin;
+  } else if (!active.skin && stage.dataset.skin !== (PLAN.skin || "obsidian")) {
+    stage.dataset.skin = PLAN.skin || "obsidian";
+  }
+
+  document.getElementById("scene-root").innerHTML = renderShotHTML(active, u, localT, isPortrait);
+
+  // Subtitle sync
+  const subs = PLAN.subtitles || [];
+  let curSub = "";
+  for (const sb of subs) {
+    if (tc >= sb.start && tc <= sb.end) { curSub = sb.text; break; }
+  }
+  const subBar = document.getElementById("subBar");
+  if (curSub) {
+    subBar.style.display = "block";
+    document.getElementById("subText").textContent = curSub;
+  } else {
+    subBar.style.display = "none";
+  }
+};
+</script>
+</body>
+</html>

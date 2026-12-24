@@ -1,0 +1,66 @@
+{
+  "brand": "KANVIS DIRECTOR v2.0",
+  "skin": "obsidian",
+  "aspect": "16:9",
+  "duration": 12.0,
+  "subtitles": [
+    { "start": 0.2, "end": 2.9, "text": "月薪 8000 的剪辑，这套免费 AI 20 分钟就能替你干完" },
+    { "start": 3.1, "end": 5.9, "text": "传统手搓 4 小时，现在丢进原片自动剪辑加动效直出" },
+    { "start": 6.1, "end": 8.9, "text": "工具本身不产钱，把 80% 苦活交给 AI 才能跑通商业闭环" },
+    { "start": 9.1, "end": 11.8, "text": "关注康哥笔记回复「剪辑」，免费领全套工具与实战体系" }
+  ],
+  "shots": [
+    {
+      "shot": "KD-02",
+      "skin": "obsidian",
+      "start": 0.0,
+      "end": 3.0,
+      "data": {
+        "kicker": "COST BREAKDOWN · 人力账本",
+        "prefix": "¥",
+        "value": 8000,
+        "suffix": "/月",
+        "label": "传统全职剪辑人力成本，被 AI 自动化流水线彻底替代",
+        "delta": "↓ 成本直降 95% · 20 分钟全自动直出"
+      }
+    },
+    {
+      "shot": "KD-04",
+      "skin": "swiss",
+      "start": 3.0,
+      "end": 6.0,
+      "data": {
+        "leftTag": "传统手工剪辑",
+        "leftTitle": "拍 5 分钟，剪 4 小时",
+        "leftDesc": "手动删气口、逐字校字幕、做封面发 5 个平台，熬到凌晨发出去只有 200 播放。",
+        "rightTag": "KANVIS AI 流水线",
+        "rightTitle": "丢进原片，20 分钟直出",
+        "rightDesc": "HTML/CSS 电影级排版引擎 + 60fps 无损管道，一个人就是一支内容团队。"
+      }
+    },
+    {
+      "shot": "KD-05",
+      "skin": "editorial",
+      "start": 6.0,
+      "end": 9.0,
+      "data": {
+        "source": "KANVIS COMMERCIAL REPORT · 2026",
+        "kicker": "KEY INSIGHT",
+        "lead": "工具本身从不直接产钱，真正拉开差距的是：",
+        "highlight": "把 80% 重复苦活交给 AI，全力押注流量与成交闭环"
+      }
+    },
+    {
+      "shot": "KD-15",
+      "skin": "obsidian",
+      "start": 9.0,
+      "end": 12.0,
+      "data": {
+        "kicker": "FREE OPEN SOURCE + 399 SYSTEM",
+        "title": "关注「康哥笔记」，回复【剪辑】领取",
+        "subtitle": "免费开源工具 + 399 永久商业化体系，带你从 0 跑通一人公司变现闭环",
+        "cta": "KANVIS-CHEN.GITHUB.IO/KANVIS-SITE"
+      }
+    }
+  ]
+}

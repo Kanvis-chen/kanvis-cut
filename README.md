@@ -1,27 +1,30 @@
-# 🎬 Kanvis Editorial Director · 50 套编辑部杂志风原创口播导演 Skill
+# 🎬 Kanvis Director v2.0 — 电影级 AI 导演与一键出片 Skill（MIT）
 
-> **在线实播 50 套原创镜头（60fps + 0.3x 慢放）**：https://kanvis-chen.github.io/kanvis-site/motion-templates/  
-> **配套开源剪辑工作台**：https://github.com/Kanvis-chen/kanvis-studio-3.0  
-> **Kanvis 官方网站**：https://kanvis-chen.github.io/kanvis-site/
+> **Kanvis 官方网站**：https://kanvis-chen.github.io/kanvis-site/  
+> **配套开源剪辑工作台**：https://github.com/Kanvis-chen/kanvis-studio-3.0
 
-让你的 AI 助手（Claude Code / Codex / Cursor / WorkBuddy / Antigravity）化身 **编辑部杂志级口播导演**：丢进任意口播逐字稿或 SRT 字幕，自动完成情绪节拍切分，从 **50 套 100% 独立原创口播镜头（`KV-01` ～ `KV-50`）** 中精准选镜并输出完整分镜表与动效指令。
+从「纯文字分镜表」全面升级为 **真·一键出片 60fps 渲染引擎**：
+- **15 套旗舰级 HTML/CSS/SVG 电影动效母镜头**（`KD-01` ～ `KD-15`，告别廉价白板 PPT 感）；
+- **3 套原创视觉皮肤一键切换**：`obsidian`（暗黑科技玻璃风）、`editorial`（高级暖灰杂志印刷风）、`swiss`（瑞士极简红黑高对比风）；
+- **确定性帧时钟 + CDP 无损直通 FFmpeg**：原生支持 `16:9` / `9:16`、`60fps` 无损管道直出，不产生满盘临时图片；
+- **自带自动化质量门禁（`qa_check.py`）**：自动检测分辨率、帧率、时长漂移、黑帧与 >3s 静止死帧；
+- **100% 自主原创 MIT 协议**：内置纯数学无版权氛围底乐生成器（`--auto-bgm`），安全商用零侵权。
 
-## 视觉风格与特性
+## 快速开始
 
-- **编辑部杂志美学**：暖米白新闻纸纹理（`#F6F3EA`）+ 标志性荧光高亮黄（`#FFE600`）+ 炭黑社论排版 + 印刷硬投影纸卡 + 暗炭黑跨页反差；
-- **7 大类 50 套完整覆盖**：运镜与空间（9）、人物与合成（9）、入场与退场（11）、文字与数据（9）、材质与光影（5）、曲线与节奏（3）、包装与组件（4）；
-- **100% 独立源码**：`SKILL.md`、`lenses.json` 及在线 Canvas 2D 渲染引擎全部独立编写，MIT 协议开源免费使用。
+### 依赖
+- Python 3.10+ + `playwright`（`pip install playwright && playwright install chromium`）
+- `ffmpeg` / `ffprobe` 在系统 PATH 中
 
-## 快速使用
-
-直接将本仓库的 `SKILL.md` 与 `lenses.json` 放入你的 Agent Skills 目录（如 `~/.agents/skills/kanvis-director/` 或 `~/.claude/skills/kanvis-director/`），然后对 AI 说：
-
-```text
-请用 kanvis-director 为下面这段口播逐字稿生成完整分镜表和关键镜头动效参数：
-（粘贴你的逐字稿或 SRT 字幕）
+### 1. 2 秒抽帧预览（先看视觉再渲染）
+```bash
+python scripts/render.py --plan examples/demo_plan.json --stills "1.5,4.5,7.5,10.5" --out out/stills
 ```
 
-## 目录结构
+### 2. 一键渲染 60fps MP4 成片 + 跑质检闸
+```bash
+python scripts/render.py --plan examples/demo_plan.json --fps 60 --auto-bgm --out out/demo.mp4
+python scripts/qa_check.py out/demo.mp4 --expect-duration 12
+```
 
-- `SKILL.md`：导演原则、标准 4 步流程与 50 套镜头速查表
-- `lenses.json`：50 套原创镜头结构化元数据（`KV-01` ～ `KV-50`）
+支持传入真实配音与字幕：`--audio voice.wav --srt subs.srt --aspect 9:16 --skin obsidian`。
