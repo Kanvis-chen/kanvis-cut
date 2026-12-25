@@ -276,7 +276,8 @@ class VideoFrameFeeder:
         f_idx = max(0, int(round(t * self.fps))) % self.total
         if f_idx == self._last_idx and self._last_bgr is not None:
             return self._last_bgr
-        self.cap.set(cv2.CAP_PROP_POS_FRAMES, f_idx)
+        if f_idx != self._last_idx + 1:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, f_idx)
         ok, bgr = self.cap.read()
         if not ok:
             return None
@@ -483,7 +484,7 @@ def main():
         page.goto(stage_url, wait_until="load")
         page.evaluate("(plan) => window.setPlan(plan)", plan)
 
-        def capture_single_png(tc: float) -> bytes:
+        def capture_single(tc: float, fmt: str = "png") -> bytes:
             if feeder.active:
                 bg_u, fg_u = feeder.get_data_urls(tc, active_shot_needs_fg(tc))
                 page.evaluate("([b, f]) => window.setPersonFrame(b, f)", [bg_u, fg_u])
@@ -491,29 +492,33 @@ def main():
                 sc_u = screen_feeder.get_jpg_data_url(tc)
                 page.evaluate("(s) => window.setScreenFrame(s)", sc_u)
             page.evaluate("([t, ha]) => window.renderAt(t, ha)", [tc, feeder.active])
-            raw_b64 = cdp.send("Page.captureScreenshot", {"format": "png", "fromSurface": True})["data"]
+            params = {"format": "jpeg", "quality": 97, "fromSurface": True} if fmt == "jpeg" else {"format": "png", "fromSurface": True}
+            raw_b64 = cdp.send("Page.captureScreenshot", params)["data"]
             return base64.b64decode(raw_b64)
 
-        def capture_frame_png(t_center: float) -> bytes:
+        def capture_frame(t_center: float, fmt: str = "png") -> bytes:
             if subframes <= 1:
-                return capture_single_png(t_center)
+                return capture_single(t_center, fmt)
             shutter = 0.5 / float(args.fps)
             acc = None
             for k in range(subframes):
                 frac = (k / float(subframes - 1)) - 0.5
                 ts = max(0.0, min(duration, t_center + frac * shutter))
-                png_bytes = capture_single_png(ts)
-                arr = cv2.imdecode(np.frombuffer(png_bytes, np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
+                raw_bytes = capture_single(ts, "jpeg" if fmt == "jpeg" else "png")
+                arr = cv2.imdecode(np.frombuffer(raw_bytes, np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
                 acc = arr if acc is None else (acc + arr)
             blended = np.clip(acc / float(subframes), 0, 255).astype(np.uint8)
-            _, out_png = cv2.imencode(".png", blended)
-            return out_png.tobytes()
+            if fmt == "jpeg":
+                _, out_buf = cv2.imencode(".jpg", blended, [int(cv2.IMWRITE_JPEG_QUALITY), 97])
+            else:
+                _, out_buf = cv2.imencode(".png", blended)
+            return out_buf.tobytes()
 
         if args.stills:
             out_dir = out_path
             out_dir.mkdir(parents=True, exist_ok=True)
             for t in [float(x.strip()) for x in args.stills.split(",") if x.strip()]:
-                png_bytes = capture_frame_png(t)
+                png_bytes = capture_frame(t, "png")
                 dest = out_dir / f"still_{style_id}_{t:05.2f}s.png"
                 dest.write_bytes(png_bytes)
                 print(f"STILL: {dest} ({dest.stat().st_size/1024:.1f} KB)")
@@ -533,7 +538,7 @@ def main():
                 args.auto_bgm, args.auto_sfx,
             )
 
-        cmd = [ff, "-y", "-loglevel", "error", "-f", "image2pipe", "-vcodec", "png", "-framerate", str(args.fps), "-i", "-"]
+        cmd = [ff, "-y", "-loglevel", "error", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(args.fps), "-i", "-"]
         if tmp_audio and tmp_audio.exists():
             cmd += ["-i", str(tmp_audio), "-af", "loudnorm=I=-14.0:TP=-1.5:LRA=9:linear=false", "-c:a", "aac", "-b:a", "192k", "-shortest"]
         else:
@@ -543,7 +548,7 @@ def main():
             cmd += ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "18"]
         else:
             cmd += ["-c:v", "libx264", "-preset", "fast", "-crf", "17"]
-        cmd += ["-pix_fmt", "yuv420p", "-g", str(args.fps), "-movflags", "+faststart", str(out_path)]
+        cmd += ["-vf", "format=yuv420p", "-pix_fmt", "yuv420p", "-g", str(args.fps), "-movflags", "+faststart", str(out_path)]
 
         total_frames = int(round(duration * args.fps))
         print(f"RENDERING Kanvis Cut v4.0 {w}x{h} @ {args.fps}fps | {total_frames}f ({duration:.2f}s) | style={style_id} | blur={subframes}x | avatar={feeder.active} | screen={screen_feeder.active}", flush=True)
@@ -551,7 +556,7 @@ def main():
         try:
             for i in range(total_frames):
                 t = i / float(args.fps)
-                proc.stdin.write(capture_frame_png(t))
+                proc.stdin.write(capture_frame(t, "jpeg"))
                 if (i + 1) % max(1, args.fps * 2) == 0 or i == total_frames - 1:
                     print(f"  progress: {i+1}/{total_frames} ({(i+1)*100/total_frames:.0f}%)", flush=True)
             proc.stdin.close()
