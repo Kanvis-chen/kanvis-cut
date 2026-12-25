@@ -60,6 +60,12 @@ def main():
     if freezes:
         issues.append(f"frozen >3s detected: {freezes}")
 
+    audio_sr = int(astream.get("sample_rate") or 0) if astream else 0
+    if astream and audio_sr > 48000:
+        issues.append(f"incompatible audio sample_rate={audio_sr}Hz (must be <=48000Hz for Windows/browser/mobile AAC playback)")
+    if vstream.get("pix_fmt") == "yuvj420p":
+        issues.append("non-standard pix_fmt=yuvj420p (normalize to yuv420p)")
+
     report = {
         "ok": len(issues) == 0,
         "file": str(mp4),
@@ -69,6 +75,8 @@ def main():
         "pix_fmt": vstream.get("pix_fmt"),
         "duration_s": round(dur, 2),
         "has_audio": bool(astream),
+        "audio_codec": astream.get("codec_name") if astream else None,
+        "audio_sample_rate": audio_sr,
         "black_segments": blacks,
         "freeze_segments_gt3s": freezes,
         "issues": issues,

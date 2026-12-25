@@ -169,6 +169,8 @@ def build_master_audio(
 
     if voice_path and voice_path.exists():
         v = read_wav_f32(voice_path, ff, sr)
+        if len(v) == 0:
+            print(f"[WARN] Voice source '{voice_path.name}' has NO audio track! Pass --audio <voice.wav> explicitly.", flush=True)
         n = min(len(v), total_samples)
         master[:n] += v[:n]
 
@@ -540,7 +542,7 @@ def main():
 
         cmd = [ff, "-y", "-loglevel", "error", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(args.fps), "-i", "-"]
         if tmp_audio and tmp_audio.exists():
-            cmd += ["-i", str(tmp_audio), "-af", "loudnorm=I=-14.0:TP=-1.5:LRA=9:linear=false", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+            cmd += ["-i", str(tmp_audio), "-af", "loudnorm=I=-14.0:TP=-1.5:LRA=9:linear=false", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-shortest"]
         else:
             cmd += ["-an"]
 
@@ -548,7 +550,7 @@ def main():
             cmd += ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "18"]
         else:
             cmd += ["-c:v", "libx264", "-preset", "fast", "-crf", "17"]
-        cmd += ["-vf", "format=yuv420p", "-pix_fmt", "yuv420p", "-g", str(args.fps), "-movflags", "+faststart", str(out_path)]
+        cmd += ["-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-color_range", "tv", "-pix_fmt", "yuv420p", "-g", str(args.fps), "-movflags", "+faststart", str(out_path)]
 
         total_frames = int(round(duration * args.fps))
         print(f"RENDERING Kanvis Cut v4.0 {w}x{h} @ {args.fps}fps | {total_frames}f ({duration:.2f}s) | style={style_id} | blur={subframes}x | avatar={feeder.active} | screen={screen_feeder.active}", flush=True)
