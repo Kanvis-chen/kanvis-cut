@@ -1,0 +1,16 @@
+{
+  "id": "cyber-violet",
+  "name": "冰晶暗紫科技风（源自 kanvis-crystal-motion）",
+  "palette": {
+    "bg": "#070512", "bg2": "#1A123D", "surface": "rgba(18,14,38,0.82)", "surfaceSolid": "#0F0D1E",
+    "border": "rgba(196,181,253,0.36)", "ink": "#FFFFFF", "muted": "#DDD6FE",
+    "accent": "#A78BFA", "accent2": "#38BDF8", "gold": "#FBBF24",
+    "envBg": 262666, "keyLeft": 3718648, "keyRight": 12616956
+  },
+  "typography": { "zhFont": "NotoSansSC", "enFont": "Segoe UI Black", "weight": 900, "subtitleStyle": "stroke-gold" },
+  "motion": { "defaultSpring": "heavy", "cameraBreathingScale": 1.03, "motionBlurSubframes": 4 },
+  "postfx": { "bloomOpacity": 0.30, "vignetteStrength": 0.42, "grainOpacity": 0.038, "saturation": 1.0 },
+  "person": { "pipSize": 168, "pipTop": 40, "pipRight": 52, "splitShiftX": -320 },
+  "defaultSfx": { "cut": "whoosh-short", "impact": "sting", "ui": "click", "metric": "level-up" },
+  "recommendedLenses": ["KD-23", "KD-24", "KD-25", "KD-26", "KD-27", "KD-28", "KD-29", "KD-30"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "dark-studio",
+  "name": "暗黑哑光影棚风（口播爆款主力）",
+  "palette": {
+    "bg": "#121216", "bg2": "#1C1C22", "surface": "#25252D", "surfaceSolid": "#1E1E25",
+    "border": "rgba(255,255,255,0.16)", "ink": "#F8FAFC", "muted": "#A1A1AA",
+    "accent": "#65AFE3", "accent2": "#66BEB1", "gold": "#F4BD36"
+  },
+  "typography": { "zhFont": "NotoSansSC", "enFont": "Segoe UI Black", "weight": 900, "subtitleStyle": "stroke-gold" },
+  "motion": { "defaultSpring": "punchy", "cameraBreathingScale": 1.032, "motionBlurSubframes": 4 },
+  "postfx": { "bloomOpacity": 0.16, "vignetteStrength": 0.34, "grainOpacity": 0.036, "saturation": 0.96 },
+  "person": { "pipSize": 168, "pipTop": 86, "pipRight": 56, "splitShiftX": -340 },
+  "defaultSfx": { "cut": "whoosh-short", "impact": "stamp", "ui": "click", "metric": "sting" }
+}

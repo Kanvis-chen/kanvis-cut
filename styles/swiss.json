@@ -1,0 +1,14 @@
+{
+  "id": "swiss",
+  "name": "瑞士极简红黑高对比风",
+  "palette": {
+    "bg": "#FAFAFA", "bg2": "#F0F0F0", "surface": "rgba(255,255,255,0.96)", "surfaceSolid": "#FFFFFF",
+    "border": "rgba(15,15,15,0.18)", "ink": "#0B0B0B", "muted": "#525252",
+    "accent": "#E11D48", "accent2": "#111111", "gold": "#E11D48"
+  },
+  "typography": { "zhFont": "NotoSansSC", "enFont": "Arial Black", "weight": 900, "subtitleStyle": "frosted-pill" },
+  "motion": { "defaultSpring": "snappy", "cameraBreathingScale": 1.025, "motionBlurSubframes": 3 },
+  "postfx": { "bloomOpacity": 0.06, "vignetteStrength": 0.10, "grainOpacity": 0.025, "saturation": 1.0 },
+  "person": { "pipSize": 164, "pipTop": 44, "pipRight": 54, "splitShiftX": -320 },
+  "defaultSfx": { "cut": "whoosh-short", "impact": "stamp", "ui": "click", "metric": "sting" }
+}

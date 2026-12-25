@@ -1,0 +1,118 @@
+{
+  "brand": "KANVIS STUDIO · AI DIRECTOR v3.0",
+  "skin": "dark-studio",
+  "aspect": "16:9",
+  "hideHud": false,
+  "duration": 27.0,
+  "boxTitle": "Kanvis动效",
+  "boxSub": "Skill",
+  "boxSteps": ["分镜", "动效", "合成"],
+  "stripLabels": ["互动率 19.2%", "5秒完播 47.1%", "PBR 3D环绕", "2.5D 连续运镜", "动态人像抠像", "自动音效卡点", "零月费本地跑", "Kanvis v3.0"],
+  "subtitles": [
+    { "start": 0.1,  "end": 2.3,  "text": "我用 AI 做的这条口播，小红书互动率飙到了 [19.2%]" },
+    { "start": 2.4,  "end": 5.3,  "text": "2 万播放、1309 点赞，5 秒完播率直接干到 [47.1%]" },
+    { "start": 5.4,  "end": 8.8,  "text": "很多人好奇，这种带动态声波和 [夹心大字] 的视频怎么剪的" },
+    { "start": 8.9,  "end": 12.3, "text": "第三步最关键：让 AI 按代码逻辑做 [3D 自动剪辑]" },
+    { "start": 12.4, "end": 15.6, "text": "我把整套爆款运镜规则封装成了 [Kanvis 动效 Skill]" },
+    { "start": 15.7, "end": 20.1, "text": "从语义拆镜、Canvas 绘制到无损合片，[一镜到底] 自动巡航" },
+    { "start": 20.2, "end": 23.4, "text": "立体分层与 [玻璃金属质感]，全部由 Three.js 确定性渲染" },
+    { "start": 23.5, "end": 26.9, "text": "在 [WorkBuddy] 里呼出技能、拖进视频，评论区留个 [剪辑] 发你" }
+  ],
+  "shots": [
+    {
+      "shot": "KD-16",
+      "person": "behind",
+      "start": 0.0,
+      "end": 2.4,
+      "sfx": "whoosh-short",
+      "data": { "kicker": "360° CYLINDRICAL 3D ORBIT", "speed": 0.95, "tilt": -0.09 }
+    },
+    {
+      "shot": "KD-02",
+      "person": "split-left",
+      "start": 2.4,
+      "end": 5.4,
+      "sfx": "sting",
+      "data": {
+        "kicker": "XIAOHONGSHU VERIFIED",
+        "prefix": "+",
+        "value": 47.1,
+        "decimals": 1,
+        "suffix": "%",
+        "label": "5秒完播率 · 2万播放 · 1309赞 · 互动率 19.2%",
+        "delta": "↑ 真实小红书后台 14 天诊断数据"
+      }
+    },
+    {
+      "shot": "KD-22",
+      "person": "behind",
+      "start": 5.4,
+      "end": 8.9,
+      "sfx": "pop",
+      "data": {
+        "leftTitle": "多图层夹心舞台",
+        "leftLabel": "逐帧动态抠像 + 零穿帮遮挡",
+        "rightLabel": "30fps 真实人声 RMS 驱动",
+        "stickerText": "到底怎么剪的？"
+      }
+    },
+    {
+      "shot": "KD-17",
+      "person": "behind",
+      "start": 8.9,
+      "end": 12.4,
+      "sfx": "whoosh-short",
+      "data": { "leftWord": "AI", "rightWord": "自动剪辑" }
+    },
+    {
+      "shot": "KD-18",
+      "person": "behind",
+      "start": 12.4,
+      "end": 15.7,
+      "sfx": "pop",
+      "data": { "leftTop": "Kanvis动效", "leftBottom": "Skill" }
+    },
+    {
+      "shot": "KD-20",
+      "person": "pip-right",
+      "start": 15.7,
+      "end": 20.2,
+      "sfx": "whoosh-short",
+      "data": {
+        "panels": [
+          { "no": "01", "tag": "SEMANTIC CUT", "title": "语义自动拆镜", "desc": "按关键词起音点 3 帧内响应入场，彻底告别静态 PPT" },
+          { "no": "02", "tag": "2.5D WORLD", "title": "连续相机巡航", "desc": "1600px 透视共面画布一镜到底平移，唯一焦点亮 2px 蓝框" },
+          { "no": "03", "tag": "AUTO SFX + MUX", "title": "音效卡点合片", "desc": "自动绑定 SSOT 音效库 + NVENC 硬件编码 -14 LUFS 直出" }
+        ]
+      }
+    },
+    {
+      "shot": "KD-19",
+      "person": "pip-right",
+      "start": 20.2,
+      "end": 23.5,
+      "sfx": "whoosh-short",
+      "data": {
+        "stepNo": "02",
+        "kicker": "三维特效",
+        "title": "Three.js",
+        "layerTag": "❖ 分层立体结构",
+        "glassTag": "✦ 玻璃金属质感"
+      }
+    },
+    {
+      "shot": "KD-21",
+      "person": "pip-right",
+      "start": 23.5,
+      "end": 27.0,
+      "sfx": "click",
+      "data": {
+        "appName": "WorkBuddy",
+        "skillName": "Kanvis动效",
+        "skillDesc": "口播视频剪辑 v3.0 ↵",
+        "promptText": "按口播自动分镜、加 3D 环绕与卡点音效",
+        "fileName": "康少口播.mp4"
+      }
+    }
+  ]
+}

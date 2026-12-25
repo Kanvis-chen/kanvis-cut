@@ -1,0 +1,14 @@
+{
+  "id": "editorial",
+  "name": "高级暖纸杂志风",
+  "palette": {
+    "bg": "#F4EFE6", "bg2": "#EAE2D3", "surface": "rgba(255,253,248,0.92)", "surfaceSolid": "#FFFDF8",
+    "border": "rgba(28,36,30,0.16)", "ink": "#161C18", "muted": "#556058",
+    "accent": "#1E5A3E", "accent2": "#D97706", "gold": "#D97706"
+  },
+  "typography": { "zhFont": "NotoSansSC", "enFont": "Georgia", "weight": 800, "subtitleStyle": "frosted-pill" },
+  "motion": { "defaultSpring": "smooth", "cameraBreathingScale": 1.022, "motionBlurSubframes": 0 },
+  "postfx": { "bloomOpacity": 0.08, "vignetteStrength": 0.16, "grainOpacity": 0.055, "saturation": 0.95 },
+  "person": { "pipSize": 164, "pipTop": 44, "pipRight": 54, "splitShiftX": -320 },
+  "defaultSfx": { "cut": "tap", "impact": "pop", "ui": "click", "metric": "level-up" }
+}

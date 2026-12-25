@@ -1,0 +1,16 @@
+{
+  "id": "warm-titanium",
+  "name": "暖钛金影棚教程风（双层磨砂白卡 + 3D 挤出 + 紫蓝实拍）",
+  "palette": {
+    "bg": "#141211", "bg2": "#2D2927", "surface": "#433E3B", "surfaceSolid": "#1D1A19",
+    "border": "rgba(255,255,255,0.34)", "ink": "#FFFFFF", "muted": "rgba(255,255,255,0.72)",
+    "accent": "#FFFFFF", "accent2": "#E11D2E", "gold": "#FBBF24",
+    "envBg": 1447451, "keyLeft": 14870000, "keyRight": 16698835
+  },
+  "typography": { "zhFont": "NotoSansSC", "enFont": "Arial Black", "weight": 900, "subtitleStyle": "frosted-pill" },
+  "motion": { "defaultSpring": "punchy", "cameraBreathingScale": 1.028, "motionBlurSubframes": 5 },
+  "postfx": { "bloomOpacity": 0.24, "vignetteStrength": 0.38, "grainOpacity": 0.044, "saturation": 0.90 },
+  "person": { "pipSize": 172, "pipTop": 24, "pipRight": 48, "splitShiftX": -310 },
+  "defaultSfx": { "cut": "whoosh-short", "impact": "stamp", "ui": "click", "metric": "sting" },
+  "recommendedLenses": ["KD-16", "KD-17", "KD-18", "KD-19", "KD-20", "KD-21", "KD-22"]
+}
