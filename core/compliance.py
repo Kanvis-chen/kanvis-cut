@@ -1,52 +1,51 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Director v3.5 — Copyright Hygiene Guard & Optional Brand Icon Resolver (MIT)."""
+"""Kanvis Cut v4.0 — Portable Copyright Hygiene Guard & Brand Asset Resolver (MIT)."""
 import json
 import os
 import shutil
 from pathlib import Path
 
-DEFAULT_FORBIDDEN_TOKENS = ["TODO_BRAND", "PLACEHOLDER_CREATOR"]
+SKILL_DIR = Path(__file__).resolve().parent.parent
+ICONS_DIR = Path(os.environ.get("KANVIS_ICONS_DIR", str(SKILL_DIR / "assets" / "icons")))
+FONTS_DIR = Path(os.environ.get("KANVIS_FONTS_DIR", str(SKILL_DIR / "assets" / "fonts")))
 
 
-def _get_icons_dir() -> Path | None:
-    env_dir = os.environ.get("KANVIS_ICONS_DIR", "").strip()
-    if env_dir and Path(env_dir).exists():
-        return Path(env_dir)
-    local_dir = Path(__file__).resolve().parent.parent / "assets" / "icons"
-    return local_dir if local_dir.exists() else None
+def _forbidden_tokens() -> list[str]:
+    raw = os.environ.get("KANVIS_FORBIDDEN_TOKENS", "").strip()
+    if not raw:
+        return []
+    return [t.strip() for t in raw.split(",") if t.strip()]
 
 
-def check_copyright_hygiene(plan: dict, allow_tokens: list[str] | None = None, extra_forbidden: list[str] | None = None):
-    """Block accidental placeholder or configured third-party brand tokens before rendering."""
+def check_copyright_hygiene(plan: dict, allow_tokens: list[str] | None = None):
+    """Block accidentally leaked placeholder or third-party creator tokens before rendering."""
+    tokens = _forbidden_tokens()
+    if not tokens:
+        return
     blob = json.dumps(plan, ensure_ascii=False)
     allow = set(allow_tokens or [])
-    env_toks = [x.strip() for x in os.environ.get("KANVIS_FORBIDDEN_TOKENS", "").split(",") if x.strip()]
-    forbidden = list(dict.fromkeys(DEFAULT_FORBIDDEN_TOKENS + env_toks + list(extra_forbidden or [])))
-    hits = [tok for tok in forbidden if tok not in allow and tok in blob]
+    hits = [tok for tok in tokens if tok not in allow and tok in blob]
     if hits:
         raise ValueError(
-            f"[COPYRIGHT HYGIENE BLOCK] plan contains blocked token(s): {hits}. "
-            "Replace with your own original brand/title before rendering."
+            f"[COPYRIGHT HYGIENE BLOCK] plan contains forbidden token(s): {hits}. "
+            "Replace with your own brand/title before rendering."
         )
 
 
 def resolve_brand_icon(val: str, assets_dir: Path | None = None) -> str:
-    """Resolve `brand:<key>` from KANVIS_ICONS_DIR or local assets/icons/."""
-    if not val or not val.startswith("brand:"):
-        return val or ""
-    key = val.split(":", 1)[1].strip().lower()
-    icons_dir = _get_icons_dir()
-    if icons_dir:
+    if not val:
+        return ""
+    if val.startswith("brand:"):
+        key = val.split(":", 1)[1].strip().lower()
         for ext in (".svg", ".png", ".webp"):
-            src = icons_dir / f"{key}{ext}"
-            if src.exists():
+            cand = ICONS_DIR / f"{key}{ext}"
+            if cand.exists():
                 if assets_dir:
                     assets_dir.mkdir(parents=True, exist_ok=True)
-                    dst = assets_dir / src.name
-                    shutil.copy2(src, dst)
+                    dst = assets_dir / cand.name
+                    shutil.copy2(cand, dst)
                     return f"./assets/{dst.name}"
-                return str(src)
-    raise FileNotFoundError(
-        f"Brand icon '{key}' not found. Set KANVIS_ICONS_DIR or place '{key}.svg/.png' in assets/icons/."
-    )
+                return str(cand)
+        return ""
+    return val

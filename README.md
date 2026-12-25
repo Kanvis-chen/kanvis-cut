@@ -1,20 +1,40 @@
-# 🎬 Kanvis Director v3.5 — 开源 AI 动效剪辑导演 Skill（MIT · 可商用）
+<p align="center">
+  <img src="assets/kanvis-cut-icon.svg" alt="Kanvis Cut" width="88" />
+</p>
 
-> **Kanvis 官方网站**：https://kanvis-chen.github.io/kanvis-site/  
-> **配套开源剪辑工作台**：https://github.com/Kanvis-chen/kanvis-studio-3.0  
-> **大模型 API 兼容中转（国内直连 · 可选）**：https://maxapi.vip/register?aff=JnG8
+<h1 align="center">🎬 Kanvis Cut v4.0 — 开源 AI 动效剪辑 Skill（MIT · 可商用）</h1>
 
-一套专为 **WorkBuddy / Codex / Claude Code / Antigravity** 等 AI 编程助手打造的**确定性 3D 动效视频导演引擎**：无需打开 AE 或 PR，一句话让 AI 读懂你的口播文案、自动编排 30 套电影级动效分镜、合成逐帧人像三明治夹心，并硬件直出 1080P 30/60fps MP4。
+<p align="center">
+  <strong>一句话让 WorkBuddy / Codex / Claude Code / Antigravity 自动剪口播、加字幕、配 37 套电影级 2D/3D 与实操教程动效</strong>
+</p>
+
+<p align="center">
+  <a href="https://kanvis-chen.github.io/kanvis-site/"><strong>🌐 官方网站 (Kanvis Site)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Kanvis-chen/kanvis-studio-3.0"><strong>🖥️ 配套桌面剪辑工作台 (Kanvis Studio 3.0)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://maxapi.vip/register?aff=JnG8"><strong>⚡ 国内直连 API 通道 (MaxAPI · 可选)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://x.com/kanvis_chen"><strong>𝕏 @kanvis_chen</strong></a>
+</p>
 
 ---
 
-## ✨ v3.5 核心特性
+> 原仓库 `Kanvis-chen/kanvis-director` 现已正式更名升级为 **`Kanvis-chen/kanvis-cut` v4.0**（旧链接自动跳转，所有 Star 与提交记录完整保留）。
 
-- **30 套确定性母镜头（`KD-01` ～ `KD-30`）**：涵盖电影开场、巨型滚数、数据图表、360° 3D 环绕胶片墙、3D 挤出倒角夹心大字、PBR 包装盒、Fresnel 透明冰晶 3D 字母片头、2.5D 一镜到底巡航与 30fps 人声 RMS 声波。
-- **5 套可插拔视觉风格包（`styles/*.json`）**：`warm-titanium`（暖钛金影棚）、`dark-studio`（暗黑科技）、`cyber-violet`（菲涅尔冰晶紫青）、`editorial`（暖灰印刷杂志）、`swiss`（瑞士极简红黑）。
-- **真·物理级 3D 与电影后处理**：内置 Three.js r160/r170 + 全套 Addons（`RGBELoader` / `GLTFLoader` / `RoundedBoxGeometry` / `UnrealBloomPass`）、Poly Haven CC0 影棚软箱 HDRI、物理阻尼弹簧（`core/springs.js`）与电影辉光/胶片颗粒/扫光层（`core/postfx.js`）。
-- **逐帧防抖动态人像抠像（`scripts/person_matte.py`）**：时序 EMA 平滑算法消除静态抠像切手问题，轻松做出「文字/3D 物体从人物背后穿过」的三明治景深效果。
-- **零侵权 100% 可商用**：全仓原创 MIT 代码 + 严格筛选的 MIT / Zlib / CC0 开源依赖（完整清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），内置纯数学无版权氛围底乐生成器与自动化质检门禁（`qa_check.py`）。
+不用打开 AE / PR，也不用买高价按分钟计费的剪辑会员——把你的口播原片、字幕或录屏交给 AI 助手，直接用大白话提修改要求，**Kanvis Cut** 自动编排分镜并硬件直出 **1080P 30/60fps 电影级动效成片**。
+
+## ✨ v4.0 核心能力
+
+- **37 套确定性母镜头（`KD-01` ～ `KD-37`）**：
+  - **v4.0 全新实操教程套件（`KD-31`～`KD-37`）**：三明治人后剪辑时间轴/红色播放头、60 刻度表盘 + 3 卡扇形展开、3D 微斜卡片网格聚光、Screen-Studio 级 2.5x 光学 `log-zoom` 微距录屏、跟随光标打字机 + 双栏实时指令联动预览、多素材→手绘箭头→技能一键复用卡；
+  - **经典商业与 3D 冰晶套件（`KD-01`～`KD-30`）**：360° 圆柱胶片墙、PBR 包装盒、Fresnel 透明冰晶 3D 字母片头、2.5D 一镜到底巡航、30fps 人声 RMS 声波、10 段立体比例环图等。
+- **6 套可插拔风格包（`styles/*.json`）**：`tutorial-dark`（v4.0 主推实操暗黑）、`warm-titanium`、`dark-studio`、`cyber-violet`、`editorial`、`swiss`。
+- **确定性手绘笔触 + 电影级运动质感**：
+  - 零 `Math.random()` 确定性种子手绘引擎（`core/rough_annotations.js`）：双笔触红圈、斜刷红划线、手绘箭头、三撇爆闪、点击水波纹；
+  - 多目标叠加弹簧 `Track` + 光学 `log-zoom`（`core/springs.js`）+ 全屏↔右上角圆窗平滑变形（`window-to-pip` / `pip-to-window`）+ 180° 快门子帧动态模糊（`--motion-blur 3|5`）。
+- **双路零延迟视频喂入**：同时支持 `--avatar <口播.mp4>`、`--matte <动态抠像.mp4>` 与 `--screen <真实软件录屏.mp4>`，零 `file://` CORS 污染。
+- **100% MIT 原创可商用**：零 AGPL / 非商用依赖（完整许可清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），内置纯数学无版权氛围底乐生成器（`--auto-bgm`）与成片死帧/黑屏质检（`scripts/qa_check.py`）。
 
 ---
 
@@ -22,82 +42,100 @@
 
 ### 第一步：安装 Skill 到你的 AI 助手
 
-**方式 A · 一键安装（支持 `skills` CLI）**：
+**方式 A · 一键安装（支持 `skills` CLI）**
 ```bash
-npx skills add Kanvis-chen/kanvis-director
+npx skills add Kanvis-chen/kanvis-cut
 ```
 
-**方式 B · Git 克隆（WorkBuddy / Codex / Claude Code 通用）**：
+**方式 B · Git 克隆（WorkBuddy / Codex / Claude Code / Antigravity 通用）**
 ```bash
-git clone https://github.com/Kanvis-chen/kanvis-director.git ~/.agents/skills/kanvis-director
+# WorkBuddy 用户：
+git clone https://github.com/Kanvis-chen/kanvis-cut.git ~/.workbuddy/skills/kanvis-cut
+
+# 通用 Agents / Codex / Claude Code 用户：
+git clone https://github.com/Kanvis-chen/kanvis-cut.git ~/.agents/skills/kanvis-cut
 ```
 
-### 第二步：安装本地渲染环境
+### 第二步：安装本地渲染依赖
 需要 Python 3.10+ 与系统 `ffmpeg` / `ffprobe`：
 ```bash
-cd ~/.agents/skills/kanvis-director
+cd ~/.workbuddy/skills/kanvis-cut
 pip install -r requirements.txt
 playwright install chromium
 
-# 如需开启口播人像逐帧抠像（夹心大字 / 3D 环绕），额外执行：
+# 可选：如需启用「人后夹心大字 / 3D 环绕」动态抠像（KD-17 / KD-31）
 pip install rembg onnxruntime
+
+# 运行环境自检
+python scripts/check_env.py
 ```
 
-### 第三步：配置大模型 API（可选 · 用于 AI 自动写分镜）
-渲染引擎本身完全离线运行。如果你需要 WorkBuddy / Codex 自动读取口播字幕并编排 `plan.json`，可使用官方 API Key，或使用兼容 OpenAI 格式的国内直连中转站：
+### 第三步：配置大模型 API（可选 · 用于 AI 自动编排分镜）
+渲染引擎本身 **100% 本地离线免费运行**。如果你需要 AI 助手自动读取口播字幕并生成/修改 `plan.json`，可使用官方 API Key，或使用兼容 OpenAI 格式的国内直连按量通道（免海外卡）：
+
 1. 注册并创建 API Key：[https://maxapi.vip/register?aff=JnG8](https://maxapi.vip/register?aff=JnG8)
-2. 复制 `.env.example` 为 `.env`，填入 `OPENAI_BASE_URL=https://maxapi.vip/v1` 与你的 `OPENAI_API_KEY`（或在 WorkBuddy 模型设置中填入）。
+2. 复制 `.env.example` 为 `.env`，填入 `OPENAI_BASE_URL=https://maxapi.vip/v1` 与你的 `OPENAI_API_KEY`（或在 WorkBuddy / Codex 模型设置中填入）。
 
-### 第四步：2 秒抽帧预检 → 一键直出 1080P MP4
-
+### 第四步：一键出片或预览关键帧
 ```bash
-# 1. 先抽 4 张关键帧预览效果（2 秒出图，确认视觉后再渲染全片）
-python scripts/render.py --plan examples/demo_plan.json --style warm-titanium \
-  --stills "1.5,4.5,7.5,10.5" --out out/stills
+# 抽取关键帧 PNG 快速验收（支持 --screen 真实录屏）
+python scripts/render.py \
+  --plan examples/demo_v4_tutorial.json \
+  --style tutorial-dark \
+  --stills "0.5,2.0,5.0,10.0" \
+  --out ./preview_stills
 
-# 2. 渲染完整 1080P MP4（自动检测 NVENC 硬件加速，无 GPU 自动回退 libx264）
-python scripts/render.py --plan examples/demo_plan.json --style warm-titanium \
-  --fps 30 --auto-bgm --out out/demo_1080p.mp4
-
-# 3. 跑自动化物理与死帧质检门禁
-python scripts/qa_check.py out/demo_1080p.mp4 --expect-duration 12
-```
-
-**带真实口播视频与三明治抠像的完整命令**：
-```bash
-python scripts/person_matte.py --video talk.mp4 --out out/matte.mp4 --stride 2
-python scripts/render.py --plan plan.json --avatar talk.mp4 --matte out/matte.mp4 \
-  --srt subs.srt --style warm-titanium --auto-bgm --fps 30 --out out/final.mp4
+# 硬件直出 1080P MP4（含 3 子帧动态模糊 + 无版权氛围 BGM）
+python scripts/render.py \
+  --plan examples/demo_v4_tutorial.json \
+  --avatar talk.mp4 \
+  --screen screen.mp4 \
+  --srt subtitles.srt \
+  --style tutorial-dark \
+  --motion-blur 3 \
+  --auto-bgm \
+  --fps 30 \
+  --out ./demo_1080p.mp4
 ```
 
 ---
 
-## 💬 在 WorkBuddy / Codex 中直接这样说话
+## 🖥️ 搭配 Kanvis Studio 桌面剪辑工作台
 
-装好 Skill 后，把你的口播视频放进工作区，直接发指令：
-
-> 「调用 `kanvis-director`，帮我把当前目录下的 `talk.mp4` 按口播节奏配一套 `warm-titanium` 风格的 3D 动效分镜，开场用 360° 环绕胶片墙，重点词用立体夹心大字，先出 4 张抽帧给我看，确认后再渲染 1080P 成片。」
+如果你更习惯像剪映一样可视化拖拽时间轴、画布打点让 AI 改片、一键加 3D 倾斜与局部放大镜，推荐搭配配套桌面端 **[Kanvis Studio 3.0](https://github.com/Kanvis-chen/kanvis-studio-3.0)**（内置 MCP 一键连接 WorkBuddy / Codex / Gemini / Claude Code，并内置 MaxAPI 应用内一键直连）。
 
 ---
 
-## 📁 目录结构
+## 📁 仓库结构
 
 ```text
-kanvis-director/
-├── SKILL.md                  # AI 助手自动发现的 Skill 说明书
-├── lenses.json               # 30 套母镜头（KD-01..30）参数注册表
-├── core/                     # 物理弹簧、电影 PostFX、Three.js 3D 挤出字、合规门禁
-├── styles/                   # 5 套可插拔风格包 JSON
-├── lenses/                   # 冰晶 3D 与扩展动效镜头模块
-├── engine/                   # 确定性舞台 HTML + MIT/Zlib/CC0 本地依赖
-├── scripts/                  # render.py / person_matte.py / qa_check.py
-├── examples/                 # 开箱即用的分镜示例 plan.json
-├── LICENSE                   # MIT License
-└── THIRD_PARTY_NOTICES.md    # 全部第三方开源与 CC0 声明
+kanvis-cut/
+├── SKILL.md                   # AI 助手统一技能说明书
+├── README.md                  # 项目文档
+├── .env.example               # 可选 API 与路径配置模板
+├── lenses.json                # 37 套母镜头（KD-01..37）参数注册表
+├── core/
+│   ├── springs.js             # 多目标叠加阻尼弹簧 Track + 光学 log-zoom
+│   ├── rough_annotations.js   # 确定性种子手绘红圈 / 划线 / 箭头 / 爆闪 / 水波纹
+│   ├── postfx.js              # 电影辉光 / 胶片颗粒 / 扫光
+│   ├── three_core.js          # Three.js PBR / 3D 挤出中文字基础层
+│   └── compliance.py          # 版权卫生门禁与本地图标解析
+├── lenses/
+│   ├── tutorial_lenses.js     # v4.0 实操教程与 Screen-Studio 套件（KD-31..37）
+│   ├── crystal_stage.js       # 冰晶 2.5D/UI 套件
+│   └── crystal_three.js       # Three.js 菲涅尔透明冰晶 3D 套件
+├── styles/                    # 6 套可插拔风格包（tutorial-dark 等）
+├── engine/                    # 主舞台 HTML + 离线 vendor（Three.js / HDRI / troika）
+├── scripts/
+│   ├── check_env.py           # 环境与可选 API 自检
+│   ├── person_matte.py        # 时序防抖动态人像抠像
+│   ├── render.py              # 确定性 MP4 / 静帧渲染器
+│   └── qa_check.py            # 成片物理与死帧质量门禁
+├── examples/                  # v3 / v4 示例分镜 JSON
+├── LICENSE                    # MIT License
+└── THIRD_PARTY_NOTICES.md     # 第三方开源许可声明
 ```
 
----
+## 📄 License
 
-## 📄 开源协议与免责声明
-
-本项目自有源码采用 [MIT License](LICENSE)，所有内置第三方库与 HDRI 均遵循 MIT / Zlib / CC0 协议（见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），**可安全用于个人及商业视频制作与二次开发**。请勿使用本工具复刻他人受版权保护的原画、音频或冒用他人商标。
+[MIT License](LICENSE) — 允许个人学习、二次开发与商业项目使用（请保留原作者版权声明与 `THIRD_PARTY_NOTICES.md`）。

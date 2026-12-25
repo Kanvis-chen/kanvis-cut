@@ -1,0 +1,173 @@
+{
+  "brand": "KANVIS DIRECTOR v4.0",
+  "watermarkText": "KANVIS",
+  "skin": "tutorial-dark",
+  "aspect": "16:9",
+  "hideHud": true,
+  "hideProgress": false,
+  "duration": 22.0,
+  "subtitles": [
+    { "start": 0.0, "end": 1.6, "text": "我用 WorkBuddy，五分钟就剪了三条视频" },
+    { "start": 1.6, "end": 3.4, "text": "五分钟连出三条成片，核心靠这一个技能" },
+    { "start": 3.4, "end": 6.4, "text": "到底用的是哪个技能？来，跟着我一步步点" },
+    { "start": 6.4, "end": 8.6, "text": "先在电脑上准备好桌面端工具" },
+    { "start": 8.6, "end": 13.0, "text": "打开软件点左侧栏，搜索剪辑技能直接安装并拖入原片" },
+    { "start": 13.0, "end": 18.0, "text": "左边提要求，右边实时看效果，一句话把数字改成黄色" },
+    { "start": 18.0, "end": 20.2, "text": "换上新素材，直接勾选刚才存好的剪辑技能就能复用" },
+    { "start": 20.2, "end": 22.0, "text": "我是康少，用 AI 系统放大你的生产力" }
+  ],
+  "shots": [
+    {
+      "shot": "KD-31",
+      "start": 0.0,
+      "end": 1.6,
+      "person": "behind",
+      "data": {
+        "leftWord": "Work",
+        "rightWord": "Buddy",
+        "tiltDeg": -3.2,
+        "clips": [
+          { "tag": "SKILL", "title": "视频剪辑技能", "sub": "一键安装调用" },
+          { "tag": "AVATAR", "title": "口播自动精剪", "sub": "智能删口误" },
+          { "tag": "MOTION", "title": "重点动效卡片", "sub": "手绘红圈标注" },
+          { "tag": "EXPORT", "title": "1080P 直出", "sub": "三帧动态模糊" }
+        ]
+      }
+    },
+    {
+      "shot": "KD-32",
+      "start": 1.6,
+      "end": 3.4,
+      "person": "full",
+      "data": {
+        "leftValue": "5",
+        "leftUnit": "分钟",
+        "rightValue": "3",
+        "rightUnit": "条视频",
+        "rightAt": 0.25,
+        "fanAt": 0.50,
+        "zoomThrough": true
+      }
+    },
+    {
+      "shot": "KD-33",
+      "start": 3.4,
+      "end": 6.4,
+      "person": "off",
+      "data": {
+        "titleBefore": "哪个技能？",
+        "titleAfter": "跟着我点",
+        "modalTitle": "WorkBuddy 视频剪辑",
+        "primaryBtn": "安装",
+        "secondaryBtn": "分享"
+      }
+    },
+    {
+      "shot": "KD-34",
+      "start": 6.4,
+      "end": 8.6,
+      "person": "full",
+      "data": {
+        "layout": "download-stack",
+        "side": "left",
+        "appName": "Kanvis Studio",
+        "headline": "桌面版",
+        "url": "kanvis.ai"
+      }
+    },
+    {
+      "shot": "KD-35",
+      "start": 8.6,
+      "end": 13.0,
+      "person": "window-to-pip",
+      "data": {
+        "watermarkText": "KANVIS",
+        "appName": "WorkBuddy",
+        "uiMode": "workspace",
+        "stepNo": "01",
+        "stepTitle": "打开 WorkBuddy",
+        "stepSub": "在左侧栏找「专家·技能·连接器」",
+        "stops": [
+          { "at": 0.0, "scale": 1.0, "focusX": 0.5, "focusY": 0.5, "stepNo": "01", "stepTitle": "打开 WorkBuddy", "stepSub": "在左侧栏找「专家·技能·连接器」" },
+          { "at": 1.1, "scale": 2.35, "focusX": 0.11, "focusY": 0.36, "stepNo": "01", "stepTitle": "点击「专家·技能·连接器」", "stepSub": "进入技能商店搜索剪辑工具" },
+          { "at": 2.6, "scale": 1.0, "focusX": 0.5, "focusY": 0.5, "stepNo": "03", "stepTitle": "拖入原视频", "stepSub": "拖放示意", "ui": { "uiMode": "chat", "skillName": "WorkBuddy 视频剪辑", "fileChip": "原视频.mp4" } }
+        ],
+        "circles": [
+          { "at": 1.35, "end": 2.55, "cx": 182, "cy": 286, "rx": 156, "ry": 38, "color": "#EF4444" }
+        ],
+        "clicks": [
+          { "at": 1.95, "x": 225, "y": 296 }
+        ],
+        "cursorPath": [
+          { "at": 0.2, "x": 1150, "y": 640 },
+          { "at": 1.2, "x": 640, "y": 540 },
+          { "at": 2.8, "x": 1410, "y": 410 },
+          { "at": 3.7, "x": 700, "y": 620 }
+        ],
+        "dragFile": {
+          "startAt": 2.85,
+          "landAt": 3.85,
+          "fromX": 1410,
+          "fromY": 410,
+          "toX": 700,
+          "toY": 620,
+          "label": "原视频.mp4"
+        }
+      }
+    },
+    {
+      "shot": "KD-36",
+      "start": 13.0,
+      "end": 18.0,
+      "person": "pip-top-right",
+      "data": {
+        "mode": "typewriter-to-split",
+        "stepNo": "03",
+        "stepTitle": "说清剪辑要求",
+        "skillName": "WorkBuddy 视频剪辑",
+        "promptText": "帮我把说错的、说重复的地方剪掉，配上字幕，再把我讲的重点做成这种卡片。",
+        "splitAt": 1.8,
+        "listAt": 2.4,
+        "editAt": 3.6,
+        "applyAt": 4.35,
+        "editPrompt": "把卡片里的数字改成黄色。",
+        "previewLeftNum": "5",
+        "previewLeftUnit": "分钟",
+        "previewRightNum": "3",
+        "previewRightUnit": "条视频"
+      }
+    },
+    {
+      "shot": "KD-37",
+      "start": 18.0,
+      "end": 20.2,
+      "person": "pip-top-right",
+      "data": {
+        "stepNo": "04",
+        "stepTitle": "新素材用同一套剪法",
+        "stepSub": "复用示意",
+        "materials": [
+          { "label": "素材 02.mp4" },
+          { "label": "素材 03.mp4" }
+        ],
+        "cardHeader": "我的技能",
+        "skillName": "口播剪辑",
+        "clickAt": 1.25
+      }
+    },
+    {
+      "shot": "KD-34",
+      "start": 20.2,
+      "end": 22.0,
+      "person": "full",
+      "data": {
+        "layout": "ip-signoff",
+        "side": "left",
+        "badgePrefix": "我是",
+        "ipName": "康少",
+        "slogan1": "学习 AI",
+        "slogan2": "不费力"
+      }
+    }
+  ]
+}

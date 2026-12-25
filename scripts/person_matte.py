@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Director v3.5 — Temporal-Smoothed Dynamic Person Alpha Matte Generator (MIT).
+"""Kanvis Cut v4.0 — Temporal-Smoothed Dynamic Person Alpha Matte Generator (MIT).
 
 Eliminates static-mask hand clipping in sandwich typography & 3D orbit shots by running
 per-frame human segmentation (`u2net_human_seg`) with temporal EMA smoothing and encoding
@@ -30,12 +30,12 @@ def get_ffmpeg(cli_override: str = "") -> str:
 def main():
     ap = argparse.ArgumentParser(description="Generate temporal-smoothed dynamic person alpha matte (.mp4 or .webm)")
     ap.add_argument("--video", required=True, help="Input talking-head MP4")
-    ap.add_argument("--out", required=True, help="Output grayscale alpha .mp4 or VP9 transparent .webm")
+    ap.add_argument("--out", required=True, help="Output grayscale alpha .mp4 or VP9 alpha .webm")
     ap.add_argument("--start", type=float, default=0.0, help="Optional clip start seconds")
     ap.add_argument("--duration", type=float, default=0.0, help="Optional clip duration seconds (0 = full)")
     ap.add_argument("--ema", type=float, default=0.72, help="Temporal smoothing weight for current frame (0.5-0.9)")
     ap.add_argument("--stride", type=int, default=2, help="Segmentation stride (1=every frame, 2=2x faster)")
-    ap.add_argument("--ffmpeg", default="", help="Optional path to ffmpeg binary (default: FFMPEG_BIN or PATH)")
+    ap.add_argument("--ffmpeg", default="", help="Optional FFmpeg binary path (defaults to FFMPEG_BIN or PATH)")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -77,7 +77,7 @@ def main():
     prev_alpha = None
     last_raw_alpha = None
     work_w = min(640, w)
-    work_h = int(round(h * work_w / max(1, w)))
+    work_h = int(round(h * work_w / w))
 
     try:
         for i in range(n_frames):

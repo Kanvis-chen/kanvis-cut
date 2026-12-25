@@ -3,12 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kanvis Director v3.0 — Cinematic Talking-Head + PBR 3D + 2.5D Stage</title>
+<title>Kanvis Director v4.0 — Unified 37-Lens Cinematic + Tutorial Macro + 3D Stage</title>
 <style>
+  @font-face {
+    font-family: "NotoSansSC";
+    src: url("/fonts/NotoSansSC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-family: "NotoSansSC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: geometricPrecision;
   }
@@ -19,86 +25,69 @@
     background: var(--bg);
     color: var(--ink);
   }
-  /* 4 Original Kanvis Skins (v3.0 adds dark-studio matte flat cinema) */
+  /* 6 Unified Kanvis Style Packs (overridden dynamically by PLAN.stylePack) */
+  #stage[data-skin="tutorial-dark"] {
+    --bg: #0F1012; --bg2: #18191D; --surface: #FFFFFF; --surface-solid: #1A1B1F;
+    --border: rgba(255, 255, 255, 0.16); --ink: #FFFFFF; --muted: #9CA3AF;
+    --accent: #EF4444; --accent2: #22C55E; --gold: #FACC15;
+    --accent-soft: rgba(239, 68, 68, 0.16); --warn: #EF4444;
+    --glow1: rgba(239, 68, 68, 0.04); --glow2: rgba(250, 204, 21, 0.03);
+    --grid: rgba(255, 255, 255, 0.0); --shadow: 0 32px 84px rgba(0, 0, 0, 0.65);
+    --highlight-bg: rgba(239, 68, 68, 0.24); --highlight-ink: #FFFFFF;
+  }
+  #stage[data-skin="warm-titanium"] {
+    --bg: #141211; --bg2: #2D2927; --surface: #433E3B; --surface-solid: #1D1A19;
+    --border: rgba(255, 255, 255, 0.34); --ink: #FFFFFF; --muted: rgba(255,255,255,0.72);
+    --accent: #FFFFFF; --accent2: #E11D2E; --gold: #FBBF24;
+    --accent-soft: rgba(255, 255, 255, 0.14); --warn: #E11D2E;
+    --glow1: rgba(251, 191, 36, 0.10); --glow2: rgba(225, 29, 46, 0.08);
+    --grid: rgba(255, 255, 255, 0.025); --shadow: 0 28px 72px rgba(0, 0, 0, 0.58);
+    --highlight-bg: rgba(251, 191, 36, 0.28); --highlight-ink: #FBBF24;
+  }
+  #stage[data-skin="cyber-violet"] {
+    --bg: #070512; --bg2: #1A123D; --surface: rgba(18, 14, 38, 0.84); --surface-solid: #0F0D1E;
+    --border: rgba(196, 181, 253, 0.36); --ink: #FFFFFF; --muted: #DDD6FE;
+    --accent: #A78BFA; --accent2: #38BDF8; --gold: #FBBF24;
+    --accent-soft: rgba(167, 139, 250, 0.18); --warn: #FB7185;
+    --glow1: rgba(139, 92, 246, 0.26); --glow2: rgba(56, 189, 248, 0.18);
+    --grid: rgba(196, 181, 253, 0.04); --shadow: 0 32px 84px rgba(0, 0, 0, 0.72);
+    --highlight-bg: rgba(167, 139, 250, 0.32); --highlight-ink: #FFFFFF;
+  }
   #stage[data-skin="dark-studio"] {
-    --bg: #121216;
-    --bg2: #1C1C22;
-    --surface: #25252D;
-    --surface-solid: #1E1E25;
-    --border: rgba(255, 255, 255, 0.16);
-    --ink: #F8FAFC;
-    --muted: #A1A1AA;
-    --accent: #65AFE3;
-    --accent2: #66BEB1;
-    --gold: #F4BD36;
-    --accent-soft: rgba(101, 175, 227, 0.16);
-    --warn: #FF5A67;
-    --glow1: rgba(101, 175, 227, 0.12);
-    --glow2: rgba(244, 189, 54, 0.08);
-    --grid: rgba(255, 255, 255, 0.032);
-    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    --highlight-bg: rgba(244, 189, 54, 0.25);
-    --highlight-ink: #F4BD36;
+    --bg: #121216; --bg2: #1C1C22; --surface: #25252D; --surface-solid: #1E1E25;
+    --border: rgba(255, 255, 255, 0.16); --ink: #F8FAFC; --muted: #A1A1AA;
+    --accent: #65AFE3; --accent2: #66BEB1; --gold: #F4BD36;
+    --accent-soft: rgba(101, 175, 227, 0.16); --warn: #FF5A67;
+    --glow1: rgba(101, 175, 227, 0.12); --glow2: rgba(244, 189, 54, 0.08);
+    --grid: rgba(255, 255, 255, 0.032); --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    --highlight-bg: rgba(244, 189, 54, 0.25); --highlight-ink: #F4BD36;
   }
   #stage[data-skin="obsidian"] {
-    --bg: #070B14;
-    --bg2: #0E1628;
-    --surface: rgba(17, 25, 44, 0.78);
-    --surface-solid: #11192C;
-    --border: rgba(148, 163, 184, 0.22);
-    --ink: #F8FAFC;
-    --muted: #94A3B8;
-    --accent: #6366F1;
-    --accent2: #10B981;
-    --gold: #FACC15;
-    --accent-soft: rgba(99, 102, 241, 0.18);
-    --warn: #F43F5E;
-    --glow1: rgba(99, 102, 241, 0.34);
-    --glow2: rgba(16, 185, 129, 0.24);
-    --grid: rgba(255, 255, 255, 0.035);
-    --shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
-    --highlight-bg: rgba(99, 102, 241, 0.32);
-    --highlight-ink: #E0E7FF;
+    --bg: #070B14; --bg2: #0E1628; --surface: rgba(17, 25, 44, 0.78); --surface-solid: #11192C;
+    --border: rgba(148, 163, 184, 0.22); --ink: #F8FAFC; --muted: #94A3B8;
+    --accent: #6366F1; --accent2: #10B981; --gold: #FACC15;
+    --accent-soft: rgba(99, 102, 241, 0.18); --warn: #F43F5E;
+    --glow1: rgba(99, 102, 241, 0.34); --glow2: rgba(16, 185, 129, 0.24);
+    --grid: rgba(255, 255, 255, 0.035); --shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+    --highlight-bg: rgba(99, 102, 241, 0.32); --highlight-ink: #E0E7FF;
   }
   #stage[data-skin="editorial"] {
-    --bg: #F4EFE6;
-    --bg2: #EAE2D3;
-    --surface: rgba(255, 253, 248, 0.92);
-    --surface-solid: #FFFDF8;
-    --border: rgba(28, 36, 30, 0.16);
-    --ink: #161C18;
-    --muted: #556058;
-    --accent: #1E5A3E;
-    --accent2: #D97706;
-    --gold: #D97706;
-    --accent-soft: rgba(30, 90, 62, 0.12);
-    --warn: #B91C1C;
-    --glow1: rgba(30, 90, 62, 0.16);
-    --glow2: rgba(217, 119, 6, 0.14);
-    --grid: rgba(22, 28, 24, 0.045);
-    --shadow: 0 28px 64px rgba(22, 28, 24, 0.14);
-    --highlight-bg: #FDE047;
-    --highlight-ink: #161C18;
+    --bg: #F4EFE6; --bg2: #EAE2D3; --surface: rgba(255, 253, 248, 0.92); --surface-solid: #FFFDF8;
+    --border: rgba(28, 36, 30, 0.16); --ink: #161C18; --muted: #556058;
+    --accent: #1E5A3E; --accent2: #D97706; --gold: #D97706;
+    --accent-soft: rgba(30, 90, 62, 0.12); --warn: #B91C1C;
+    --glow1: rgba(30, 90, 62, 0.16); --glow2: rgba(217, 119, 6, 0.14);
+    --grid: rgba(22, 28, 24, 0.045); --shadow: 0 28px 64px rgba(22, 28, 24, 0.14);
+    --highlight-bg: #FDE047; --highlight-ink: #161C18;
   }
   #stage[data-skin="swiss"] {
-    --bg: #FAFAFA;
-    --bg2: #F0F0F0;
-    --surface: rgba(255, 255, 255, 0.96);
-    --surface-solid: #FFFFFF;
-    --border: rgba(15, 15, 15, 0.18);
-    --ink: #0B0B0B;
-    --muted: #525252;
-    --accent: #E11D48;
-    --accent2: #111111;
-    --gold: #E11D48;
-    --accent-soft: rgba(225, 29, 72, 0.12);
-    --warn: #E11D48;
-    --glow1: rgba(225, 29, 72, 0.14);
-    --glow2: rgba(15, 15, 15, 0.08);
-    --grid: rgba(0, 0, 0, 0.045);
-    --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
-    --highlight-bg: #E11D48;
-    --highlight-ink: #FFFFFF;
+    --bg: #FAFAFA; --bg2: #F0F0F0; --surface: rgba(255, 255, 255, 0.96); --surface-solid: #FFFFFF;
+    --border: rgba(15, 15, 15, 0.18); --ink: #0B0B0B; --muted: #525252;
+    --accent: #E11D48; --accent2: #111111; --gold: #E11D48;
+    --accent-soft: rgba(225, 29, 72, 0.12); --warn: #E11D48;
+    --glow1: rgba(225, 29, 72, 0.14); --glow2: rgba(15, 15, 15, 0.08);
+    --grid: rgba(0, 0, 0, 0.045); --shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+    --highlight-bg: #E11D48; --highlight-ink: #FFFFFF;
   }
 
   .bg-grid {
@@ -108,53 +97,49 @@
   }
   .bg-glow-1 { position: absolute; top: -18%; left: -10%; width: 62%; height: 68%; z-index: 1; background: radial-gradient(circle, var(--glow1) 0%, transparent 68%); pointer-events: none; }
   .bg-glow-2 { position: absolute; bottom: -20%; right: -10%; width: 60%; height: 68%; z-index: 1; background: radial-gradient(circle, var(--glow2) 0%, transparent 68%); pointer-events: none; }
-  .bg-grain {
-    position: absolute; inset: 0; z-index: 2; opacity: 0.035; pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
 
-  /* ===== LAYER 5: FULL AVATAR BACKGROUND PLATE ===== */
+  /* LAYER 5: FULL AVATAR BACKGROUND PLATE */
   #person-bg-wrap {
     position: absolute; inset: 0; z-index: 5; overflow: hidden; display: none;
     transform-origin: 50% 50%;
   }
   #person-bg-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* ===== LAYER 10: THREE.JS WEBGL BACK (BEHIND PERSON) ===== */
+  /* LAYER 10: THREE.JS WEBGL BACK (BEHIND PERSON) */
   #webgl-back { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
 
-  /* ===== LAYER 12: SANDWICH BACK GIANT TYPOGRAPHY (ABOVE BACK 3D RING, BEHIND PERSON CUTOUT) ===== */
+  /* LAYER 12: SANDWICH BACK GIANT TYPOGRAPHY / NLE TIMELINE */
   #sandwich-back {
     position: absolute; inset: 0; z-index: 12; pointer-events: none;
     display: flex; align-items: center; justify-content: space-between; padding: 0 5.5%;
   }
 
-  /* ===== LAYER 14: FOREGROUND DYNAMIC PERSON MATTE CUTOUT ===== */
+  /* LAYER 14: FOREGROUND DYNAMIC PERSON MATTE CUTOUT */
   #person-fg-wrap {
     position: absolute; inset: 0; z-index: 14; pointer-events: none; display: none;
     transform-origin: 50% 50%;
   }
   #person-fg-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* ===== LAYER 18: 2D / 2.5D SCENE ROOT ===== */
+  /* LAYER 18: 2D / 2.5D / TUTORIAL SCENE ROOT */
   #scene-root {
     position: absolute; inset: 0; z-index: 18;
     display: flex; align-items: center; justify-content: center;
     padding: 7.5% 5.5%;
   }
 
-  /* ===== LAYER 22: THREE.JS WEBGL FRONT (3D BOX / 3D LAYERED EMBLEM) ===== */
+  /* LAYER 22: THREE.JS WEBGL FRONT */
   #webgl-front { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 22; pointer-events: none; }
 
-  /* ===== LAYER 28: CIRCULAR PIP AVATAR (2px crisp white rim, no neon slop) ===== */
+  /* LAYER 28: CONTINUOUS MORPHING PIP / WINDOW AVATAR */
   #person-pip {
-    position: absolute; top: 86px; right: 56px; width: 168px; height: 168px;
+    position: absolute; top: 34px; right: 88px; width: 196px; height: 196px;
     z-index: 28; border-radius: 50%; overflow: hidden; display: none;
-    border: 2.5px solid rgba(255, 255, 255, 0.86);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+    border: 3px solid rgba(255, 255, 255, 0.90);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
     background: #0f172a;
   }
-  #person-pip-img { width: 298px; height: 168px; margin-left: -65px; object-fit: cover; display: block; }
+  #person-pip-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; display: block; }
 
   /* HUD & Cards */
   .hud-top {
@@ -175,7 +160,6 @@
     border-radius: 22px;
     box-shadow: var(--shadow);
   }
-  #stage[data-skin="dark-studio"] .card { backdrop-filter: none; }
   .card.focus-ring { border: 2px solid var(--accent); }
   .kicker {
     display: inline-flex; align-items: center; gap: 8px;
@@ -185,32 +169,36 @@
     font-size: 15px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
   }
 
-  /* Vector Mouse Cursor */
   #kd-cursor {
     position: absolute; top: 0; left: 0; width: 42px; height: 42px;
     z-index: 34; pointer-events: none; display: none;
   }
 
-  /* Subtitles: dark-studio uses crisp stroke & gold [keyword] highlight without heavy black box */
+  /* Subtitles: 3 styles (dark-pill / stroke-gold / frosted-pill) */
   .subtitle-bar {
-    position: absolute; left: 6%; right: 6%; bottom: 5.5%;
+    position: absolute; left: 6%; right: 6%; bottom: 4.2%;
     z-index: 36; text-align: center; pointer-events: none;
   }
-  #stage[data-portrait="1"] .subtitle-bar { bottom: 22%; }
+  #stage[data-portrait="1"] .subtitle-bar { bottom: 23.5%; }
   .subtitle-text {
     display: inline-block;
-    padding: 10px 24px; border-radius: 12px;
-    background: rgba(7, 11, 20, 0.76);
-    color: #FFFFFF; font-size: 36px; font-weight: 800;
-    line-height: 1.35; letter-spacing: 0.5px;
+    padding: 10px 26px; border-radius: 12px;
+    background: rgba(10, 12, 16, 0.84);
+    color: #FFFFFF; font-size: 38px; font-weight: 800;
+    line-height: 1.32; letter-spacing: 0.4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
   }
-  #stage[data-skin="dark-studio"] .subtitle-text {
-    background: transparent;
-    padding: 0;
+  #stage[data-substyle="stroke-gold"] .subtitle-text {
+    background: transparent; box-shadow: none; padding: 0;
     font-size: 46px; font-weight: 900;
     -webkit-text-stroke: 5px rgba(10, 12, 18, 0.92);
     paint-order: stroke fill;
     filter: drop-shadow(0 4px 10px rgba(0,0,0,0.65));
+  }
+  #stage[data-substyle="frosted-pill"] .subtitle-text {
+    background: rgba(18, 18, 24, 0.72);
+    border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(10px);
   }
   .sub-kw { color: var(--gold); }
   #stage[data-portrait="1"] .subtitle-text { font-size: 40px; }
@@ -222,13 +210,15 @@
 <script src="../core/springs.js"></script>
 <script src="../core/postfx.js"></script>
 <script src="../core/three_core.js"></script>
+<script src="../core/rough_annotations.js"></script>
+<script src="../lenses/crystal_three.js"></script>
+<script src="../lenses/tutorial_lenses.js"></script>
 </head>
 <body>
-<div id="stage" data-skin="dark-studio" data-portrait="0">
+<div id="stage" data-skin="tutorial-dark" data-substyle="dark-pill" data-portrait="0">
   <div class="bg-grid" id="bgGrid"></div>
   <div class="bg-glow-1" id="bgGlow1"></div>
   <div class="bg-glow-2" id="bgGlow2"></div>
-  <div class="bg-grain"></div>
 
   <div id="person-bg-wrap"><img id="person-bg-img" alt="" /></div>
   <div id="sandwich-back"></div>
@@ -239,7 +229,7 @@
   <div id="person-pip"><img id="person-pip-img" alt="" /></div>
 
   <div class="hud-top" id="hudTop">
-    <div class="hud-pill"><span class="hud-dot"></span><span id="hudBrand">KANVIS DIRECTOR v3.0</span></div>
+    <div class="hud-pill"><span class="hud-dot"></span><span id="hudBrand">KANVIS DIRECTOR v4.0</span></div>
     <div class="hud-pill"><span id="hudShotCode">KD-01</span></div>
   </div>
 
@@ -250,38 +240,38 @@
   <div class="subtitle-bar" id="subBar" style="display:none;">
     <span class="subtitle-text" id="subText"></span>
   </div>
-  <div class="progress-rail"><div class="progress-fill" id="progFill"></div></div>
+  <div class="progress-rail" id="progRail"><div class="progress-fill" id="progFill"></div></div>
 </div>
 
 <script>
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(t));
-const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
-const easeOutBack = t => { const x = clamp(t), c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-const easeInOutCubic = t => { const x = clamp(t); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const S = window.KanvisSpring;
+const clamp = S.clamp, lerp = S.lerp, easeOutExpo = S.easeOutExpo, easeOutCubic = S.easeOutCubic, easeOutBack = S.easeOutBack, easeInOutCubic = S.easeInOutCubic;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function formatSubHTML(raw) {
-  // Turn [keyword] into gold highlighted span
   return esc(raw).replace(/\[([^\]]+)\]/g, '<span class="sub-kw">$1</span>');
 }
 
 let PLAN = {
-  brand: "KANVIS DIRECTOR v3.0",
-  skin: "dark-studio",
+  brand: "KANVIS DIRECTOR v4.0",
+  watermarkText: "KANVIS",
+  skin: "tutorial-dark",
   aspect: "16:9",
   hideHud: false,
+  hideProgress: false,
   duration: 12,
   rms: [],
   subtitles: [],
   shots: []
 };
+let CURRENT_AVATAR_URL = "";
+let CURRENT_SCREEN_URL = "";
 
 // =========================================================================
-// DETERMINISTIC THREE.JS PBR 3D SUBSYSTEM (KD-16, KD-17, KD-18, KD-19)
+// UNIFIED THREE.JS PBR & CRYSTAL SUBSYSTEM (KD-16..19, KD-24, KD-30)
 // =========================================================================
 let THREE_CTX = null;
+let CRYSTAL_ENGINES = {};
 
 function makeFilmStripCanvas(labels) {
   const c = document.createElement("canvas");
@@ -294,8 +284,8 @@ function makeFilmStripCanvas(labels) {
     g.fillRect(x, c.height - 32, 22, 20);
   }
   const items = (labels && labels.length) ? labels : [
-    "AI 全自动剪辑", "互动率 19.2%", "50套动效合集", "本地克隆零月费",
-    "Three.js 3D环绕", "2.5D 连续运镜", "一键多平台分发", "Kanvis Studio"
+    "AI 自动剪辑", "互动率 19.2%", "37套母镜头", "本地克隆零月费",
+    "Three.js 3D", "2.5D 连续运镜", "一键多平台", "Kanvis Studio"
   ];
   const n = 8, pw = c.width / n;
   for (let i = 0; i < n; i++) {
@@ -307,10 +297,10 @@ function makeFilmStripCanvas(labels) {
     g.fillRect(x0, 46, pw - 20, c.height - 92);
     g.strokeStyle = "rgba(101,175,227,0.65)"; g.lineWidth = 3;
     g.strokeRect(x0, 46, pw - 20, c.height - 92);
-    g.fillStyle = "#f4bd36"; g.font = "900 22px sans-serif";
+    g.fillStyle = "#f4bd36"; g.font = "900 22px NotoSansSC, sans-serif";
     g.fillText("KANVIS 0" + ((i % 8) + 1), x0 + 20, 92);
-    g.fillStyle = "#ffffff"; g.font = "900 32px sans-serif";
-    g.fillText(String(items[i % items.length]).slice(0, 7), x0 + 20, 210);
+    g.fillStyle = "#ffffff"; g.font = "900 32px NotoSansSC, sans-serif";
+    g.fillText(String(items[i % items.length]).slice(0, 8), x0 + 20, 210);
   }
   return c;
 }
@@ -320,16 +310,15 @@ function makeBoxTextures(title, sub, steps) {
   const gf = cf.getContext("2d");
   gf.fillStyle = "#f4f6fa"; gf.fillRect(0, 0, 512, 700);
   gf.strokeStyle = "#cbd5e1"; gf.lineWidth = 10; gf.strokeRect(5, 5, 502, 690);
-  // Red layered play triangle
   gf.fillStyle = "#e11d2e";
   gf.beginPath(); gf.moveTo(155, 95); gf.lineTo(385, 220); gf.lineTo(155, 345); gf.closePath(); gf.fill();
   gf.strokeStyle = "#fecdd3"; gf.lineWidth = 6; gf.stroke();
-  gf.fillStyle = "#0f172a"; gf.font = "900 58px sans-serif";
+  gf.fillStyle = "#0f172a"; gf.font = "900 58px NotoSansSC, sans-serif";
   gf.fillText(title || "Kanvis动效", 54, 450);
-  gf.font = "900 104px sans-serif";
+  gf.font = "900 104px NotoSansSC, sans-serif";
   gf.fillText(sub || "Skill", 52, 565);
   gf.fillStyle = "#64748b"; gf.font = "800 24px monospace";
-  gf.fillText("DIRECTOR ENGINE v3.0", 56, 635);
+  gf.fillText("DIRECTOR ENGINE v4.0", 56, 635);
 
   const cs = document.createElement("canvas"); cs.width = 180; cs.height = 700;
   const gs = cs.getContext("2d");
@@ -339,7 +328,7 @@ function makeBoxTextures(title, sub, steps) {
     const y0 = 55 + i * 200;
     gs.fillStyle = "#242836"; gs.fillRect(20, y0, 140, 165);
     gs.strokeStyle = "#64748b"; gs.lineWidth = 2; gs.strokeRect(20, y0, 140, 165);
-    gs.fillStyle = "#cbd5e1"; gs.font = "800 26px sans-serif"; gs.fillText(st[i], 62, y0 + 46);
+    gs.fillStyle = "#cbd5e1"; gs.font = "800 26px NotoSansSC, sans-serif"; gs.fillText(st[i], 62, y0 + 46);
     gs.fillStyle = "#ffffff"; gs.font = "900 56px monospace"; gs.fillText("0" + (i + 1), 54, y0 + 122);
   }
   return { front: cf, spine: cs };
@@ -362,31 +351,18 @@ function initThree() {
   const cam = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
   cam.position.set(0, 0.15, 7.2);
 
-  const mkEnv = ren => {
-    const pmrem = new THREE.PMREMGenerator(ren);
-    const s = new THREE.Scene(); s.background = new THREE.Color(0x111522);
-    const p1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-    p1.position.set(0, 7, 5); p1.rotation.x = Math.PI / 3; s.add(p1);
-    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 14), new THREE.MeshBasicMaterial({ color: 0x93c5fd, side: THREE.DoubleSide }));
-    p2.position.set(-8, 2, 4); p2.rotation.y = Math.PI / 2.5; s.add(p2);
-    const tex = pmrem.fromScene(s, 0.04).texture; pmrem.dispose(); return tex;
-  };
-
   const scBack = new THREE.Scene(), scFront = new THREE.Scene();
-  scFront.environment = mkEnv(renFront);
+  const pal = (PLAN.stylePack && PLAN.stylePack.palette) || {};
+  scFront.environment = window.KanvisThreeCore.buildStudioEnv(renFront, pal);
   [scBack, scFront].forEach(sc => {
     sc.add(new THREE.AmbientLight(0xffffff, 1.05));
     const d1 = new THREE.DirectionalLight(0xffffff, 2.1); d1.position.set(4, 6, 7); sc.add(d1);
     const d2 = new THREE.DirectionalLight(0x93c5fd, 1.1); d2.position.set(-5, 3, 6); sc.add(d2);
   });
 
-  // Separate CanvasTextures & BufferGeometries per WebGL context (never share across renBack & renFront!)
   const stripCanvas = makeFilmStripCanvas();
   const stripTexBack = new THREE.CanvasTexture(stripCanvas);
-  stripTexBack.wrapS = THREE.RepeatWrapping;
-  stripTexBack.repeat.set(-1, 1);
-  stripTexBack.offset.set(1, 0);
-
+  stripTexBack.wrapS = THREE.RepeatWrapping; stripTexBack.repeat.set(-1, 1); stripTexBack.offset.set(1, 0);
   const stripTexFront = new THREE.CanvasTexture(stripCanvas);
   stripTexFront.wrapS = THREE.RepeatWrapping;
 
@@ -398,13 +374,13 @@ function initThree() {
     new THREE.CylinderGeometry(3.95, 3.95, 1.38, 72, 1, true),
     new THREE.MeshBasicMaterial({ map: stripTexFront, side: THREE.FrontSide, transparent: true, opacity: 0.96 })
   );
-  cyl1Back.position.set(0, -0.78, 0.15);
-  cyl1Front.position.set(0, -0.78, 0.15);
-  scBack.add(cyl1Back);
-  scFront.add(cyl1Front);
+  cyl1Back.position.set(0, -0.78, 0.15); cyl1Front.position.set(0, -0.78, 0.15);
+  scBack.add(cyl1Back); scFront.add(cyl1Front);
 
-  const cylGeo2 = new THREE.CylinderGeometry(4.55, 4.55, 1.05, 72, 1, true);
-  const cyl2Back = new THREE.Mesh(cylGeo2, new THREE.MeshBasicMaterial({ map: stripTexBack, side: THREE.DoubleSide, transparent: true, opacity: 0.94 }));
+  const cyl2Back = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.55, 4.55, 1.05, 72, 1, true),
+    new THREE.MeshBasicMaterial({ map: stripTexBack, side: THREE.DoubleSide, transparent: true, opacity: 0.94 })
+  );
   cyl2Back.position.set(0, -0.72, 0.2); cyl2Back.rotation.set(0.20, 0, -0.06);
   scBack.add(cyl2Back);
 
@@ -422,8 +398,7 @@ function initThree() {
   boxMesh.position.set(2.42, -0.05, 0.8);
   scFront.add(boxMesh);
 
-  const sh = new THREE.Shape();
-  const s = 0.98;
+  const sh = new THREE.Shape(), s = 0.98;
   sh.moveTo(-0.75*s, 0.88*s); sh.quadraticCurveTo(-0.85*s, 1.0*s, -0.65*s, 0.92*s);
   sh.lineTo(0.95*s, 0.10*s); sh.quadraticCurveTo(1.12*s, 0.0, 0.95*s, -0.10*s);
   sh.lineTo(-0.65*s, -0.92*s); sh.quadraticCurveTo(-0.85*s, -1.0*s, -0.75*s, -0.88*s); sh.closePath();
@@ -431,7 +406,7 @@ function initThree() {
   const playGroup = new THREE.Group();
   const triBack = new THREE.Mesh(triGeo, new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.92, roughness: 0.1 }));
   const triMid  = new THREE.Mesh(triGeo, new THREE.MeshStandardMaterial({ color: 0xf4212e, metalness: 0.35, roughness: 0.14, emissive: 0x45050a }));
-  const triGlass = new THREE.Mesh(triGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.95, roughness: 0.05, transparent: true, opacity: 0.44 }));
+  const triGlass = new THREE.Mesh(triGeo, window.KanvisThreeCore.makeFresnelGlassMat(0x1e2230, 0xf8fafc, 0xffffff));
   triGlass.add(new THREE.LineSegments(new THREE.EdgesGeometry(triGeo, 16), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })));
   playGroup.add(triBack, triMid, triGlass);
   const r1 = new THREE.Mesh(new THREE.RingGeometry(1.06, 1.10, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
@@ -469,7 +444,7 @@ function updateThree(shot, u, localT) {
     cyl2Back.scale.set(sc, sc, sc);
   }
   if (id === "KD-18") {
-    const enterP = easeOutBack(clamp(u / 0.25));
+    const enterP = S.springPreset(localT, "heavy");
     boxMesh.scale.set(enterP, enterP, enterP);
     boxMesh.rotation.y = 0.56 + Math.sin(localT * 1.6) * 0.22;
     boxMesh.rotation.x = 0.06 + Math.cos(localT * 1.2) * 0.04;
@@ -488,21 +463,47 @@ function updateThree(shot, u, localT) {
   renFront.render(scFront, cam);
 }
 
+function applyStylePack(sp) {
+  const stage = document.getElementById("stage");
+  if (!sp) return;
+  const pal = sp.palette || {};
+  const map = {
+    bg: "--bg", bg2: "--bg2", surface: "--surface", surfaceSolid: "--surface-solid",
+    border: "--border", ink: "--ink", muted: "--muted", accent: "--accent", accent2: "--accent2", gold: "--gold"
+  };
+  for (const [k, cssVar] of Object.entries(map)) {
+    if (pal[k]) stage.style.setProperty(cssVar, String(pal[k]));
+  }
+  if (sp.typography && sp.typography.subtitleStyle) {
+    stage.dataset.substyle = sp.typography.subtitleStyle;
+  }
+  if (sp.postfx && window.KanvisPostFx) {
+    window.KanvisPostFx.ensurePostFxLayer(stage, sp.postfx);
+  }
+  if (sp.person) {
+    const pip = document.getElementById("person-pip");
+    if (sp.person.pipSize) { pip.style.width = sp.person.pipSize + "px"; pip.style.height = sp.person.pipSize + "px"; }
+    if (sp.person.pipTop != null) pip.style.top = sp.person.pipTop + "px";
+    if (sp.person.pipRight != null) pip.style.right = sp.person.pipRight + "px";
+  }
+}
+
 window.setPlan = function(plan) {
   PLAN = Object.assign({}, PLAN, plan || {});
   const stage = document.getElementById("stage");
-  stage.dataset.skin = PLAN.skin || "dark-studio";
+  stage.dataset.skin = PLAN.skin || "tutorial-dark";
   stage.dataset.portrait = (PLAN.aspect === "9:16") ? "1" : "0";
-  document.getElementById("hudBrand").textContent = PLAN.brand || "KANVIS DIRECTOR v3.0";
+  document.getElementById("hudBrand").textContent = PLAN.brand || "KANVIS DIRECTOR v4.0";
   document.getElementById("hudTop").style.display = PLAN.hideHud ? "none" : "flex";
+  document.getElementById("progRail").style.display = PLAN.hideProgress ? "none" : "block";
+  if (PLAN.stylePack) applyStylePack(PLAN.stylePack);
+  else if (window.KanvisPostFx) window.KanvisPostFx.ensurePostFxLayer(stage, {});
+
   initThree();
-  // Custom strip / box textures if supplied in plan
   if (THREE_CTX && PLAN.stripLabels) {
     const sc = makeFilmStripCanvas(PLAN.stripLabels);
-    THREE_CTX.stripTexBack.image = sc;
-    THREE_CTX.stripTexBack.needsUpdate = true;
-    THREE_CTX.stripTexFront.image = sc;
-    THREE_CTX.stripTexFront.needsUpdate = true;
+    THREE_CTX.stripTexBack.image = sc; THREE_CTX.stripTexBack.needsUpdate = true;
+    THREE_CTX.stripTexFront.image = sc; THREE_CTX.stripTexFront.needsUpdate = true;
   }
   if (THREE_CTX && (PLAN.boxTitle || PLAN.boxSub)) {
     const bt = makeBoxTextures(PLAN.boxTitle, PLAN.boxSub, PLAN.boxSteps);
@@ -511,14 +512,13 @@ window.setPlan = function(plan) {
   }
 };
 
-// Called per-frame by render.py when --avatar / --matte is provided (100% zero-lag decoded frame sync!)
 window.setPersonFrame = async function(bgDataUrl, fgDataUrl) {
+  CURRENT_AVATAR_URL = bgDataUrl || "";
   const tasks = [];
   if (bgDataUrl) {
     const bgImg = document.getElementById("person-bg-img");
     const pipImg = document.getElementById("person-pip-img");
-    bgImg.src = bgDataUrl;
-    pipImg.src = bgDataUrl;
+    bgImg.src = bgDataUrl; pipImg.src = bgDataUrl;
     if (bgImg.decode) tasks.push(bgImg.decode().catch(() => {}));
     if (pipImg.decode) tasks.push(pipImg.decode().catch(() => {}));
   }
@@ -530,38 +530,75 @@ window.setPersonFrame = async function(bgDataUrl, fgDataUrl) {
   if (tasks.length) await Promise.all(tasks);
 };
 
-function updatePersonState(shot, u, hasAvatar) {
+window.setScreenFrame = async function(screenDataUrl) {
+  CURRENT_SCREEN_URL = screenDataUrl || "";
+};
+
+function updatePersonState(shot, u, localT, hasAvatar) {
   const bgW = document.getElementById("person-bg-wrap");
   const fgW = document.getElementById("person-fg-wrap");
   const pip = document.getElementById("person-pip");
   const sb  = document.getElementById("sandwich-back");
   sb.innerHTML = "";
 
-  const state = shot.person || (hasAvatar ? "off" : "off");
+  const W = window.innerWidth || 1920, H = window.innerHeight || 1080;
+  const pipCfg = (PLAN.stylePack && PLAN.stylePack.person) || { pipSize: 196, pipTop: 34, pipRight: 88 };
+  const pipSize = Number(pipCfg.pipSize || 196);
+  const pipTop = Number(pipCfg.pipTop ?? 34);
+  const pipRight = Number(pipCfg.pipRight ?? 88);
+
+  const state = shot.person || "off";
   if (!hasAvatar || state === "off") {
     bgW.style.display = "none"; fgW.style.display = "none"; pip.style.display = "none";
     return;
   }
-  if (state === "pip-right") {
+
+  // Continuous One-Shape Morph: Fullscreen <-> Top-Right Circular PIP!
+  if (state === "window-to-pip" || state === "pip-to-window") {
     bgW.style.display = "none"; fgW.style.display = "none"; pip.style.display = "block";
-    const pop = easeOutBack(clamp(u / 0.18));
-    pip.style.transform = `scale(${lerp(0.85, 1.0, pop)})`;
+    const morphDur = Number((shot.data && shot.data.morphDur) ?? 0.55);
+    const rawP = state === "window-to-pip"
+      ? clamp(S.springPreset(localT / Math.max(0.25, morphDur) * 0.55, "camera"), 0, 1)
+      : 1 - clamp(S.springPreset(localT / Math.max(0.25, morphDur) * 0.55, "camera"), 0, 1);
+    const w = lerp(W, pipSize, rawP);
+    const h = lerp(H, pipSize, rawP);
+    const right = lerp(0, pipRight, rawP);
+    const top = lerp(0, pipTop, rawP);
+    const rad = lerp(0, pipSize * 0.5, Math.pow(rawP, 1.35));
+    pip.style.width = `${w.toFixed(1)}px`;
+    pip.style.height = `${h.toFixed(1)}px`;
+    pip.style.top = `${top.toFixed(1)}px`;
+    pip.style.right = `${right.toFixed(1)}px`;
+    pip.style.borderRadius = `${rad.toFixed(1)}px`;
+    pip.style.borderWidth = `${lerp(0, 3, rawP).toFixed(1)}px`;
+    pip.style.transform = "none";
     return;
   }
+
+  if (state === "pip-right" || state === "pip-top-right") {
+    bgW.style.display = "none"; fgW.style.display = "none"; pip.style.display = "block";
+    pip.style.width = `${pipSize}px`; pip.style.height = `${pipSize}px`;
+    pip.style.top = `${pipTop}px`; pip.style.right = `${pipRight}px`;
+    pip.style.borderRadius = "50%"; pip.style.borderWidth = "3px";
+    const pop = clamp(S.springPreset(localT, "snappy"), 0.85, 1.04);
+    pip.style.transform = `scale(${pop.toFixed(4)})`;
+    return;
+  }
+
   pip.style.display = "none";
   bgW.style.display = "block";
-  bgW.style.webkitMaskImage = "none";
-  bgW.style.maskImage = "none";
+  bgW.style.webkitMaskImage = "none"; bgW.style.maskImage = "none"; bgW.style.borderRadius = "0px";
   if (state === "full") {
     fgW.style.display = "none";
-    bgW.style.transform = `translate(0px, 0px) scale(${lerp(1.0, 1.035, u).toFixed(4)})`;
+    const breath = (PLAN.stylePack && PLAN.stylePack.motion && PLAN.stylePack.motion.cameraBreathingScale) || 1.03;
+    bgW.style.transform = `translate(0px, 0px) scale(${lerp(1.0, breath, u).toFixed(4)})`;
   } else if (state === "split-left") {
     fgW.style.display = "none";
     const p = easeOutCubic(clamp(u / 0.16));
-    bgW.style.transform = `translate(${lerp(0, -340, p).toFixed(1)}px, 0px) scale(1.05)`;
+    const shiftX = (PLAN.stylePack && PLAN.stylePack.person && PLAN.stylePack.person.splitShiftX) || -340;
+    bgW.style.transform = `translate(${lerp(0, shiftX, p).toFixed(1)}px, 0px) scale(1.05)`;
     const fadeMask = "linear-gradient(90deg, #000 68%, rgba(0,0,0,0.5) 86%, transparent 99%)";
-    bgW.style.webkitMaskImage = fadeMask;
-    bgW.style.maskImage = fadeMask;
+    bgW.style.webkitMaskImage = fadeMask; bgW.style.maskImage = fadeMask;
   } else if (state === "behind") {
     fgW.style.display = "block";
     bgW.style.transform = "translate(0px, 0px) scale(1.0)";
@@ -579,6 +616,143 @@ function updatePersonState(shot, u, hasAvatar) {
   }
 }
 
+// =========================================================================
+// UNIFIED CRYSTAL ADAPTER FOR KD-23 .. KD-30 (wired directly into stage!)
+// =========================================================================
+function renderCrystalShot(shot, u, localT) {
+  const id = shot.shot, d = shot.data || {};
+  const dur = Math.max(0.1, shot.end - shot.start);
+  const enter = easeOutExpo(clamp(u / 0.22));
+  const exit = u > 0.90 ? 1 - easeOutCubic((u - 0.90) / 0.10) : 1;
+
+  if (id === "KD-23") {
+    const pL = easeOutBack(clamp((localT - 0.25) / 0.34));
+    const pR = easeOutBack(clamp((localT - 0.70) / 0.34));
+    const pA = easeOutCubic(clamp((localT - 1.0) / 0.65));
+    if (d.lightSweepExit && window.KanvisPostFx) {
+      window.KanvisPostFx.triggerSweep(clamp((localT - (dur - 0.35)) / 0.40));
+    }
+    return `
+      <div style="position:absolute;inset:0;opacity:${exit};">
+        <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;">
+          <defs><linearGradient id="kd23g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#34d399"/><stop offset="50%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#ffffff"/></linearGradient></defs>
+          <path d="M 380 320 Q 960 -20 1540 320" fill="none" stroke="url(#kd23g)" stroke-width="6" stroke-dasharray="1400" stroke-dashoffset="${(1400 * (1 - pA)).toFixed(1)}" style="filter:drop-shadow(0 0 14px #a78bfa);" />
+        </svg>
+        <div style="position:absolute;left:240px;top:300px;text-align:center;opacity:${clamp(pL)};transform:scale(${lerp(0.75,1,pL).toFixed(3)});">
+          <div style="width:210px;height:210px;border-radius:50%;background:rgba(15,13,30,0.85);border:3px solid #c4b5fd;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(167,139,250,0.45);">
+            ${d.leftIcon ? `<img src="${esc(d.leftIcon)}" style="width:110px;height:110px;object-fit:contain;" />` : `<span style="font-size:64px;font-weight:950;color:#c4b5fd;">A</span>`}
+          </div>
+          <div style="margin-top:18px;font-size:34px;font-weight:900;color:#fff;">${esc(d.leftLabel || "源工具")}</div>
+        </div>
+        <div style="position:absolute;right:240px;top:300px;text-align:center;opacity:${clamp(pR)};transform:scale(${lerp(0.75,1,pR).toFixed(3)});">
+          <div style="width:210px;height:210px;border-radius:50%;background:rgba(15,13,30,0.85);border:3px solid #38bdf8;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(56,189,248,0.45);">
+            ${d.rightIcon ? `<img src="${esc(d.rightIcon)}" style="width:110px;height:110px;object-fit:contain;" />` : `<span style="font-size:64px;font-weight:950;color:#38bdf8;">B</span>`}
+          </div>
+          <div style="margin-top:18px;font-size:34px;font-weight:900;color:#fff;">${esc(d.rightLabel || "目标引擎")}</div>
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-24") {
+    const wipe = easeOutCubic(clamp((localT - 1.2) / 0.6));
+    return `
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#1a123d 0%,#05030b 75%);opacity:${exit};">
+        <canvas id="kd24-cv" width="1920" height="1080" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+        <canvas id="kd24-glare" width="1920" height="1080" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;"></canvas>
+        <div style="position:absolute;left:52%;top:50%;transform:translateY(-50%) translateX(${((1 - wipe) * 32).toFixed(1)}px);opacity:${wipe};clip-path:inset(0 ${Math.round((1 - wipe) * 100)}% 0 0);">
+          <div style="font-size:126px;font-weight:950;color:#FFFFFF;letter-spacing:4px;line-height:1.05;">${esc(d.title || "KANVIS")}</div>
+          <div style="margin-top:16px;font-size:32px;font-weight:700;color:#c4b5fd;letter-spacing:8px;">${esc(d.subtitle || "AI — MOTION")}</div>
+        </div>
+      </div>`;
+  }
+
+  if (id === "KD-25") {
+    const pop = easeOutBack(clamp(u / 0.25));
+    return `
+      <div style="position:absolute;left:110px;top:240px;opacity:${clamp(pop) * exit};transform:scale(${lerp(0.8,1,pop).toFixed(3)});">
+        <div style="font-size:180px;font-weight:950;line-height:0.95;background:linear-gradient(180deg,#ffffff 0%,#c4b5fd 65%,#818cf8 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 16px 36px rgba(139,92,246,0.55));">${esc(d.number || d.title || "9")}</div>
+        <div style="margin-top:14px;display:inline-block;padding:10px 26px;border-radius:999px;background:rgba(139,92,246,0.28);border:1.5px solid #c4b5fd;font-size:34px;font-weight:900;color:#fff;">${esc(d.unit || d.subtitle || "积分")}</div>
+      </div>`;
+  }
+
+  if (id === "KD-26") {
+    const sb = document.getElementById("sandwich-back");
+    const pts = [[-480,-260],[-560,20],[-440,260],[480,-260],[560,20],[440,260]];
+    sb.innerHTML = `<div style="position:absolute;left:50%;top:50%;">${pts.map(([x,y],i)=>{
+      const p = easeOutBack(clamp((localT - i * 0.06) / 0.45));
+      return `<div style="position:absolute;transform:translate(${(x*p).toFixed(1)}px,${(y*p).toFixed(1)}px) scale(${p.toFixed(3)});width:96px;height:96px;border-radius:24px;background:rgba(196,181,253,0.22);border:2px solid #c4b5fd;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;opacity:${clamp(p)};">${d.icon ? `<img src="${esc(d.icon)}" style="width:60px;height:60px;object-fit:contain;"/>` : "✦"}</div>`;
+    }).join("")}</div>`;
+    return "";
+  }
+
+  if (id === "KD-27") {
+    // Delegate macro UI zoom seamlessly to KD-35's upgraded Screen-Studio engine!
+    return window.KanvisTutorialLenses.renderTutorialShot(Object.assign({}, shot, { shot: "KD-35" }), u, localT, {
+      stylePack: PLAN.stylePack, brandWatermark: PLAN.watermarkText, avatarFrame: CURRENT_AVATAR_URL, screenFrame: CURRENT_SCREEN_URL
+    });
+  }
+
+  if (id === "KD-28") {
+    const openP = easeOutCubic(clamp(localT / 0.50));
+    const checked = localT >= dur * 0.45;
+    return `
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#1e1b4b 0%,#05030b 75%);clip-path:circle(${(openP * 130).toFixed(1)}% at 50% 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;">
+        <svg viewBox="0 0 140 164" width="220" height="250" style="filter:drop-shadow(0 0 42px rgba(139,92,246,0.82));">
+          <path d="M70 8 L128 30 L128 84 C128 122 102 146 70 158 C38 146 12 122 12 84 L12 30 Z" fill="#312e81" stroke="#c4b5fd" stroke-width="5"/>
+          ${checked ? `<path d="M44 86 L62 104 L98 64" fill="none" stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>` : `<rect x="48" y="76" width="44" height="36" rx="7" fill="#ffffff"/>`}
+        </svg>
+        <div style="font-size:44px;font-weight:900;color:#ffffff;">${esc(d.caption || "安全权限确认")}</div>
+      </div>`;
+  }
+
+  if (id === "KD-29") {
+    const full = d.prompt || "用自然语言直接描述你想要的剪辑与动效效果。";
+    const ch = Math.floor(clamp((localT - 0.1) / Math.max(0.6, dur - 0.7)) * full.length);
+    return `
+      <div style="width:1360px;padding:56px 64px;border-radius:30px;background:#FFFFFF;color:#111827;box-shadow:0 36px 90px rgba(0,0,0,0.62);opacity:${enter * exit};">
+        <div style="font-size:28px;font-weight:900;color:#6d28d9;margin-bottom:22px;">✦ ${esc(d.appName || "AI 指令卡")}</div>
+        <div style="font-size:48px;font-weight:900;line-height:1.5;min-height:160px;">${esc(full.slice(0, ch))}<span style="display:inline-block;width:4px;height:46px;background:#111827;vertical-align:middle;margin-left:6px;"></span></div>
+      </div>`;
+  }
+
+  if (id === "KD-30") {
+    const mainPct = Number(d.mainPercent ?? 80), popPct = Number(d.popPercent ?? 20);
+    const popAt = Number(d.popAt ?? dur * 0.44);
+    const isPop = localT >= popAt;
+    return `
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#1a123d 0%,#05030b 75%);display:flex;align-items:center;justify-content:center;gap:80px;opacity:${exit};">
+        <div style="position:relative;width:720px;height:720px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="kd30-donut" width="1000" height="1000" style="width:720px;height:720px;"></canvas>
+          <div style="position:absolute;font-size:112px;font-weight:950;color:${isPop ? "#67f3de" : "#e9d5ff"};">${isPop ? popPct : mainPct}%</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:42px;">
+          <div><div style="font-size:34px;color:#c4b5fd;font-weight:800;">${mainPct}%</div><div style="font-size:62px;font-weight:950;color:#fff;">${esc(d.mainLabel || "自动复用")}</div></div>
+          <div style="opacity:${isPop ? 1 : 0.35};"><div style="font-size:34px;color:#67f3de;font-weight:800;">${popPct}%</div><div style="font-size:62px;font-weight:950;color:#fff;">${esc(d.popLabel || "精准微调")}</div></div>
+        </div>
+      </div>`;
+  }
+  return null;
+}
+
+function updateCrystalCanvases(shot, localT) {
+  const id = shot.shot, d = shot.data || {};
+  const dur = Math.max(0.1, shot.end - shot.start);
+  if (id === "KD-24" && window.KanvisCrystal3D) {
+    const cv = document.getElementById("kd24-cv"), gl = document.getElementById("kd24-glare");
+    if (cv) {
+      const eng = window.KanvisCrystal3D.createCrystalGlyphEngine(cv, gl, { glyph: d.glyph || "K", palette: d.palette || "cyber-violet", slabs: d.slabs });
+      eng.renderAt(localT * (3.6 / Math.max(1.5, dur)), d.showBrand !== false);
+    }
+  }
+  if (id === "KD-30" && window.KanvisCrystal3D) {
+    const cv = document.getElementById("kd30-donut");
+    if (cv) {
+      const eng = window.KanvisCrystal3D.createExtrudedDonutEngine(cv, { palette: d.palette || "cyber-violet", segments: d.segments || 10, popPercent: d.popPercent ?? 20, popAt: d.popAt ?? dur * 0.44 });
+      eng.renderAt(localT);
+    }
+  }
+}
+
 function renderShotHTML(shot, u, localT, isPortrait, curRms) {
   const id = shot.shot || "KD-01";
   const d = shot.data || {};
@@ -587,33 +761,35 @@ function renderShotHTML(shot, u, localT, isPortrait, curRms) {
   const enter = easeOutExpo(clamp(u / 0.22));
   const exit = u > 0.88 ? 1 - easeOutCubic((u - 0.88) / 0.12) : 1;
   const alpha = clamp(enter * exit);
-  const cursorEl = document.getElementById("kd-cursor");
-  cursorEl.style.display = "none";
+  document.getElementById("kd-cursor").style.display = "none";
 
-  // ===== NEW v3.0 CINEMATIC TALKING-HEAD + PBR 3D + 2.5D LENSES (KD-16 .. KD-22) =====
-  if (id === "KD-16") {
-    // 3D Cylindrical Film Wall (rendered on #webgl-back & #webgl-front)
-    if (d.kicker) {
-      return `<div style="position:absolute;top:52px;left:50%;transform:translateX(-50%);opacity:${alpha};"><span class="kicker">${esc(d.kicker)}</span></div>`;
-    }
-    return "";
+  // 1. NEW v4.0 TUTORIAL & KINETIC LENSES (KD-31 .. KD-37)
+  if (/^KD-3[1-7]$/.test(id) && window.KanvisTutorialLenses) {
+    return window.KanvisTutorialLenses.renderTutorialShot(shot, u, localT, {
+      isPortrait, curRms, stylePack: PLAN.stylePack, brandWatermark: PLAN.watermarkText,
+      avatarFrame: CURRENT_AVATAR_URL, screenFrame: CURRENT_SCREEN_URL
+    }) || "";
   }
 
+  // 2. CRYSTAL 3D & MACRO PACKAGING LENSES (KD-23 .. KD-30)
+  if (/^KD-2[3-9]$|^KD-30$/.test(id)) {
+    return renderCrystalShot(shot, u, localT) || "";
+  }
+
+  // 3. PBR 3D & 2.5D TALKING-HEAD LENSES (KD-16 .. KD-22)
+  if (id === "KD-16") {
+    return d.kicker ? `<div style="position:absolute;top:52px;left:50%;transform:translateX(-50%);opacity:${alpha};"><span class="kicker">${esc(d.kicker)}</span></div>` : "";
+  }
   if (id === "KD-17") {
-    // 3D Tilted Film Orbit Behind Person + Giant Sandwich Words
     const sb = document.getElementById("sandwich-back");
-    const lw = esc(d.leftWord || "AI");
-    const rw = esc(d.rightWord || "自动剪辑");
     sb.innerHTML = `
       <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;padding-top:4%;opacity:${alpha};transform:scale(${lerp(0.92,1,enter)});">
-        <div style="font-size:220px;font-weight:950;line-height:0.95;color:#ffffff;filter:drop-shadow(0 18px 36px rgba(0,0,0,0.75));">${lw}</div>
-        <div style="font-size:128px;font-weight:950;line-height:1.05;color:var(--accent);padding-top:36px;filter:drop-shadow(0 18px 36px rgba(0,0,0,0.75));">${rw}</div>
+        <div style="font-size:220px;font-weight:950;line-height:0.95;color:#ffffff;filter:drop-shadow(0 18px 36px rgba(0,0,0,0.75));">${esc(d.leftWord || "AI")}</div>
+        <div style="font-size:128px;font-weight:950;line-height:1.05;color:var(--accent);padding-top:36px;filter:drop-shadow(0 18px 36px rgba(0,0,0,0.75));">${esc(d.rightWord || "自动剪辑")}</div>
       </div>`;
     return "";
   }
-
   if (id === "KD-18") {
-    // PBR 3D Dual-Material Packaging Box (on right) + Giant Sandwich Title (on left)
     const sb = document.getElementById("sandwich-back");
     sb.innerHTML = `
       <div style="opacity:${alpha};transform:translateX(${lerp(-36,0,enter)}px);">
@@ -622,14 +798,10 @@ function renderShotHTML(shot, u, localT, isPortrait, curRms) {
       </div>`;
     return "";
   }
-
   if (id === "KD-19") {
-    // PBR 3D Three-Layer Exploded -> Merged Metallic-Glass Emblem (Right) + Tech Copy (Left)
     const isMerged = u > 0.68;
     const badgeTxt = isMerged ? (d.glassTag || "✦ 玻璃金属质感") : (d.layerTag || "❖ 分层立体结构");
-    const badgeStyle = isMerged
-      ? "background:#ffffff;color:#111827;font-weight:900;"
-      : "background:var(--surface);color:var(--ink);border:1px solid var(--border);font-weight:800;";
+    const badgeStyle = isMerged ? "background:#ffffff;color:#111827;font-weight:900;" : "background:var(--surface-solid);color:var(--ink);border:1px solid var(--border);font-weight:800;";
     return `
       <div style="width:100%;max-width:1580px;display:flex;align-items:center;justify-content:space-between;opacity:${alpha};">
         <div style="width:620px;transform:translateX(${lerp(-36,0,enter)}px);">
@@ -640,28 +812,19 @@ function renderShotHTML(shot, u, localT, isPortrait, curRms) {
         <div style="width:680px;height:520px;"></div>
       </div>`;
   }
-
   if (id === "KD-20") {
-    // 2.5D Perspective World-Plane One-Take Camera Pan!
     const panels = d.panels || [
       { no: "01", tag: "SEMANTIC CUT", title: "语义自动拆镜", desc: "按关键词起音点自动切分镜头节奏，零硬切翻页感" },
       { no: "02", tag: "VECTOR CANVAS", title: "Canvas 矢量绘制", desc: "描边路径、动态图表与几何焦点框全部确定性生成" },
-      { no: "03", tag: "LOSSLESS MUX", title: "FFmpeg 无损合片", desc: "画面 + 克隆人声 + 27 处卡点 SFX + -14 LUFS 母带直出" }
+      { no: "03", tag: "LOSSLESS MUX", title: "FFmpeg 无损合片", desc: "画面 + 克隆人声 + 卡点 SFX + -14 LUFS 母带直出" }
     ];
-    const n = panels.length;
-    const prog = clamp(u) * (n - 1);
-    const activeIdx = Math.round(prog);
-    // Smooth eased pan between stops
-    const segIdx = Math.min(n - 2, Math.floor(prog));
-    const segFrac = easeInOutCubic(clamp((prog - segIdx)));
-    const camIdx = (n > 1) ? (segIdx + segFrac) : 0;
-    const panX = -camIdx * 820;
-    const ry = lerp(5.5, -5.5, clamp(u));
-
+    const n = panels.length, prog = clamp(u) * (n - 1), activeIdx = Math.round(prog);
+    const segIdx = Math.min(n - 2, Math.floor(prog)), segFrac = easeInOutCubic(clamp(prog - segIdx));
+    const camIdx = n > 1 ? segIdx + segFrac : 0, panX = -camIdx * 820, ry = lerp(5.5, -5.5, clamp(u));
     const cards = panels.map((p, i) => {
       const focused = i === activeIdx;
       return `
-        <div class="card ${focused ? 'focus-ring' : ''}" style="flex:0 0 760px;height:470px;padding:46px 48px;display:flex;flex-direction:column;justify-content:space-between;opacity:${focused ? 1 : 0.46};transform:scale(${focused ? 1.0 : 0.94});">
+        <div class="card ${focused ? 'focus-ring' : ''}" style="flex:0 0 760px;height:470px;padding:46px 48px;background:var(--surface-solid);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;opacity:${focused ? 1 : 0.46};transform:scale(${focused ? 1.0 : 0.94});">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span class="kicker">${esc(p.tag || 'STAGE')}</span>
             <span style="font-size:44px;font-weight:950;color:${focused ? 'var(--gold)' : 'var(--muted)'};font-family:monospace;">${esc(p.no || '0'+(i+1))}</span>
@@ -675,256 +838,139 @@ function renderShotHTML(shot, u, localT, isPortrait, curRms) {
           </div>
         </div>`;
     }).join("");
-
-    return `
-      <div style="width:100%;height:100%;display:flex;align-items:center;perspective:1600px;overflow:visible;opacity:${exit};">
-        <div style="display:flex;gap:60px;padding-left:340px;transform-style:preserve-3d;transform:rotateY(${ry.toFixed(2)}deg) rotateX(2.5deg) translateX(${panX.toFixed(1)}px);">
-          ${cards}
-        </div>
-      </div>`;
+    return `<div style="width:100%;height:100%;display:flex;align-items:center;perspective:1600px;overflow:visible;opacity:${exit};"><div style="display:flex;gap:60px;padding-left:340px;transform-style:preserve-3d;transform:rotateY(${ry.toFixed(2)}deg) rotateX(2.5deg) translateX(${panX.toFixed(1)}px);">${cards}</div></div>`;
   }
-
   if (id === "KD-21") {
-    // Realistic AI Assistant Micro-Interaction Sandbox (Slash Dropdown -> Typewriter -> Drag File -> Send!)
-    const app = d.appName || "WorkBuddy";
-    const sk = d.skillName || "Kanvis动效";
-    const skDesc = d.skillDesc || "口播视频剪辑 ↵";
-    const promptStr = d.promptText || "按口播语义自动分镜、加 3D 环绕与卡点音效";
-    const fileStr = d.fileName || "口播母带.mp4";
-
-    const showMenu = u >= 0.12 && u < 0.34;
-    const chipSelected = u >= 0.34;
-    const typeP = clamp((u - 0.36) / 0.28);
+    const app = d.appName || "WorkBuddy", sk = d.skillName || "Kanvis动效", skDesc = d.skillDesc || "口播视频剪辑 ↵";
+    const promptStr = d.promptText || "按口播语义自动分镜、加动效与卡点音效", fileStr = d.fileName || "口播母带.mp4";
+    const showMenu = u >= 0.12 && u < 0.34, chipSelected = u >= 0.34, typeP = clamp((u - 0.36) / 0.28);
     const typed = chipSelected ? (promptStr.slice(0, Math.floor(typeP * promptStr.length)) + (typeP < 1 ? "|" : "")) : "";
-    const fileFlying = u >= 0.56 && u < 0.76;
-    const fileLanded = u >= 0.76;
-    const sent = u >= 0.86;
-
-    // Deterministic vector mouse cursor trajectory
-    cursorEl.style.display = "block";
+    const fileFlying = u >= 0.56 && u < 0.76, fileLanded = u >= 0.76, sent = u >= 0.86;
+    const cursorEl = document.getElementById("kd-cursor"); cursorEl.style.display = "block";
     let cx = 760, cy = 620;
     if (u < 0.14) { cx = lerp(820, 620, u / 0.14); cy = lerp(680, 500, u / 0.14); }
     else if (u < 0.34) { const p = (u - 0.14) / 0.20; cx = lerp(620, 980, easeOutCubic(p)); cy = lerp(500, 225, easeOutCubic(p)); }
     else if (u < 0.76) { const p = clamp((u - 0.56) / 0.20); cx = lerp(1560, 620, easeInOutCubic(p)); cy = lerp(520, 610, easeInOutCubic(p)); }
     else { const p = clamp((u - 0.76) / 0.12); cx = lerp(620, 1485, easeInOutCubic(p)); cy = lerp(610, 720, easeInOutCubic(p)); }
     cursorEl.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) scale(${sent && u < 0.90 ? 0.88 : 1})`;
-
     const flyP = easeInOutCubic(clamp((u - 0.56) / 0.20));
-
     return `
       <div style="width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;opacity:${alpha};">
-        ${showMenu ? `
-        <div class="card focus-ring" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);width:740px;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;z-index:10;">
-          <div style="display:flex;align-items:center;gap:16px;">
-            <span style="padding:8px 16px;border-radius:10px;background:var(--warn);color:#fff;font-size:24px;font-weight:900;">▶</span>
-            <span style="font-size:32px;font-weight:900;">${esc(sk)}</span>
-          </div>
-          <span style="font-size:24px;color:var(--muted);font-weight:700;">${esc(skDesc)}</span>
-        </div>` : ""}
-
+        ${showMenu ? `<div class="card focus-ring" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);width:740px;padding:20px 28px;background:var(--surface-solid);display:flex;align-items:center;justify-content:space-between;z-index:10;"><div style="display:flex;align-items:center;gap:16px;"><span style="padding:8px 16px;border-radius:10px;background:var(--warn);color:#fff;font-size:24px;font-weight:900;">▶</span><span style="font-size:32px;font-weight:900;">${esc(sk)}</span></div><span style="font-size:24px;color:var(--muted);font-weight:700;">${esc(skDesc)}</span></div>` : ""}
         <div style="width:1240px;height:460px;border-radius:26px;background:#ffffff;color:#111827;padding:38px 42px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 30px 70px rgba(0,0,0,0.55);">
-          <div style="display:flex;align-items:center;gap:14px;font-size:34px;font-weight:900;">
-            <span style="padding:6px 14px;border-radius:10px;background:#10b981;color:#fff;font-size:24px;">AI</span>
-            <span>${esc(app)}</span>
-          </div>
+          <div style="display:flex;align-items:center;gap:14px;font-size:34px;font-weight:900;"><span style="padding:6px 14px;border-radius:10px;background:#10b981;color:#fff;font-size:24px;">AI</span><span>${esc(app)}</span></div>
           <div style="display:flex;flex-direction:column;gap:22px;">
             <div style="display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;">
-              ${!chipSelected ? `<span style="font-size:34px;color:#94a3b8;font-weight:600;">${showMenu ? '/ ' : '| 今天帮你做点什么？'}</span>` : `
-              <span style="padding:10px 22px;border-radius:12px;background:#18181b;color:#ffffff;font-size:28px;font-weight:800;">✦ ${esc(sk)} ×</span>
-              <span style="font-size:33px;font-weight:800;color:#18181b;">${esc(typed)}</span>`}
+              ${!chipSelected ? `<span style="font-size:34px;color:#94a3b8;font-weight:600;">${showMenu ? '/ ' : '| 今天帮你做点什么？'}</span>` : `<span style="padding:10px 22px;border-radius:12px;background:#18181b;color:#ffffff;font-size:28px;font-weight:800;">✦ ${esc(sk)} ×</span><span style="font-size:33px;font-weight:800;color:#18181b;">${esc(typed)}</span>`}
             </div>
-            ${chipSelected ? `
-            <div style="display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;background:#f4f4f5;border:2px ${fileLanded ? 'solid #18181b' : 'dashed #a1a1aa'};width:fit-content;">
-              <span style="font-size:26px;">🎬</span>
-              <span style="font-size:26px;font-weight:800;font-family:monospace;color:${fileLanded ? '#111827' : '#71717a'};">${esc(fileLanded ? fileStr : '拖入口播视频')}</span>
-              ${fileLanded ? `<span style="width:30px;height:30px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;">✓</span>` : ''}
-            </div>` : ''}
+            ${chipSelected ? `<div style="display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;background:#f4f4f5;border:2px ${fileLanded ? 'solid #18181b' : 'dashed #a1a1aa'};width:fit-content;"><span style="font-size:26px;">🎬</span><span style="font-size:26px;font-weight:800;font-family:monospace;color:${fileLanded ? '#111827' : '#71717a'};">${esc(fileLanded ? fileStr : '拖入口播视频')}</span>${fileLanded ? `<span style="width:30px;height:30px;border-radius:50%;background:#10b981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;">✓</span>` : ''}</div>` : ''}
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:24px;color:#71717a;font-weight:700;">+ 输入 / 调用技能</span>
-            <div style="width:60px;height:60px;border-radius:50%;background:${sent ? '#10b981' : '#18181b'};color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;">${sent ? '✓' : '↑'}</div>
-          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:24px;color:#71717a;font-weight:700;">+ 输入 / 调用技能</span><div style="width:60px;height:60px;border-radius:50%;background:${sent ? '#10b981' : '#18181b'};color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;">${sent ? '✓' : '↑'}</div></div>
         </div>
-
-        ${fileFlying ? `
-        <div class="card focus-ring" style="position:absolute;left:${lerp(1480, 480, flyP).toFixed(1)}px;top:${lerp(420, 520, flyP).toFixed(1)}px;padding:14px 22px;transform:rotate(${lerp(8, -4, flyP).toFixed(1)}deg);">
-          <div style="font-size:24px;font-weight:900;">🎬 ${esc(fileStr)}</div>
-        </div>` : ''}
+        ${fileFlying ? `<div class="card focus-ring" style="position:absolute;left:${lerp(1480, 480, flyP).toFixed(1)}px;top:${lerp(420, 520, flyP).toFixed(1)}px;padding:14px 22px;background:var(--surface-solid);transform:rotate(${lerp(8, -4, flyP).toFixed(1)}deg);"><div style="font-size:24px;font-weight:900;">🎬 ${esc(fileStr)}</div></div>` : ''}
       </div>`;
   }
-
   if (id === "KD-22") {
-    // Live Audio RMS Waveform + Fan Evidence Cards + Pop Sticker
-    const leftP = easeOutBack(clamp(u / 0.22));
-    const rightP = easeOutBack(clamp((u - 0.10) / 0.22));
-    const stP = easeOutBack(clamp((u - 0.24) / 0.22));
+    const leftP = easeOutBack(clamp(u / 0.22)), rightP = easeOutBack(clamp((u - 0.10) / 0.22)), stP = easeOutBack(clamp((u - 0.24) / 0.22));
     const bars = Array.from({ length: 11 }, (_, i) => {
       const h = Math.round(28 + 135 * curRms * (0.5 + 0.5 * Math.abs(Math.sin(localT * 14 + i * 1.1))));
-      const col = (i % 3 === 1) ? "var(--gold)" : "var(--accent)";
-      return `<div style="width:12px;height:${h}px;border-radius:6px;background:${col};"></div>`;
+      return `<div style="width:12px;height:${h}px;border-radius:6px;background:${i % 3 === 1 ? "var(--gold)" : "var(--accent)"};"></div>`;
     }).join("");
-
     return `
       <div style="width:100%;height:100%;position:relative;opacity:${exit};">
-        <div class="card" style="position:absolute;top:150px;left:40px;width:360px;padding:24px;opacity:${clamp(leftP)};transform:translateX(${lerp(-50,0,leftP)}px) rotate(-4deg);">
+        <div class="card" style="position:absolute;top:150px;left:40px;width:360px;padding:24px;background:var(--surface-solid);opacity:${clamp(leftP)};transform:translateX(${lerp(-50,0,leftP)}px) rotate(-4deg);">
           <div class="kicker" style="margin-bottom:14px;">01 · VISUAL</div>
           <div style="font-size:36px;font-weight:950;margin-bottom:10px;">${esc(d.leftTitle || '多机位画面拆镜')}</div>
           <div style="font-size:22px;color:var(--muted);">${esc(d.leftLabel || '动态夹心层 + 2.5D 连续推镜')}</div>
         </div>
-        <div class="card" style="position:absolute;top:150px;right:40px;width:390px;padding:26px;opacity:${clamp(rightP)};transform:translateX(${lerp(50,0,rightP)}px);">
+        <div class="card" style="position:absolute;top:150px;right:40px;width:390px;padding:26px;background:var(--surface-solid);opacity:${clamp(rightP)};transform:translateX(${lerp(50,0,rightP)}px);">
           <div class="kicker" style="margin-bottom:14px;">02 · VOICE RMS</div>
           <div style="height:165px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;">${bars}</div>
-          <div style="text-align:center;font-size:22px;color:var(--muted);margin-top:10px;">${esc(d.rightLabel || '实时声波与 27 处音效卡点')}</div>
+          <div style="text-align:center;font-size:22px;color:var(--muted);margin-top:10px;">${esc(d.rightLabel || '实时声波与音效卡点')}</div>
         </div>
-        <div style="position:absolute;bottom:110px;left:50%;transform:translateX(-50%) rotate(-2deg) scale(${stP});padding:16px 36px;border-radius:14px;background:var(--gold);color:#111827;font-size:48px;font-weight:950;border:4px solid #ffffff;box-shadow:0 18px 40px rgba(0,0,0,0.5);">
-          ${esc(d.stickerText || '到底怎么剪的？')}
-        </div>
+        <div style="position:absolute;bottom:110px;left:50%;transform:translateX(-50%) rotate(-2deg) scale(${stP});padding:16px 36px;border-radius:14px;background:var(--gold);color:#111827;font-size:48px;font-weight:950;border:4px solid #ffffff;box-shadow:0 18px 40px rgba(0,0,0,0.5);">${esc(d.stickerText || '到底怎么剪的？')}</div>
       </div>`;
   }
 
-  // ===== BACKWARD-COMPATIBLE FLAGGED LENSES KD-01 .. KD-15 =====
+  // 4. CLASSIC FULL-FEATURED LENSES (KD-01 .. KD-15 — all restored, zero placeholder stubs!)
   if (id === "KD-01") {
-    const y = lerp(52, 0, enter);
-    const scale = lerp(0.94, 1.0, enter) * lerp(1.0, 1.03, u);
+    const y = lerp(52, 0, enter), scale = lerp(0.94, 1.0, enter) * lerp(1.0, 1.03, u);
     const ruleW = lerp(0, 140, easeOutExpo(clamp((u - 0.12) / 0.25)));
-    return `
-      <div style="width:100%;max-width:${isPortrait?'920px':'1380px'};text-align:center;opacity:${alpha};transform:translateY(${y}px) scale(${scale});">
-        <div class="kicker" style="margin-bottom:28px;">${esc(d.kicker || 'KANVIS STUDIO · AI DIRECTOR')}</div>
-        <h1 style="font-size:${titleSize}px;font-weight:900;line-height:1.14;letter-spacing:-1.5px;margin-bottom:26px;">${esc(d.title || '20 分钟自动剪完一条大片')}</h1>
-        <div style="width:${ruleW}px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin:0 auto 28px;"></div>
-        <p style="font-size:${subSize}px;color:var(--muted);font-weight:600;max-width:960px;margin:0 auto;line-height:1.55;">${esc(d.subtitle || '确定性帧时钟 · 4 套原创电影级皮肤 · 60fps 无损直出')}</p>
-      </div>`;
+    return `<div style="width:100%;max-width:${isPortrait?'920px':'1380px'};text-align:center;opacity:${alpha};transform:translateY(${y}px) scale(${scale});"><div class="kicker" style="margin-bottom:28px;">${esc(d.kicker || 'KANVIS STUDIO · AI DIRECTOR')}</div><h1 style="font-size:${titleSize}px;font-weight:900;line-height:1.14;letter-spacing:-1.5px;margin-bottom:26px;">${esc(d.title || '5 分钟自动剪完三条视频')}</h1><div style="width:${ruleW}px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));margin:0 auto 28px;"></div><p style="font-size:${subSize}px;color:var(--muted);font-weight:600;max-width:960px;margin:0 auto;line-height:1.55;">${esc(d.subtitle || '确定性帧时钟 · 6 套风格包 · 37 套旗舰母镜头')}</p></div>`;
   }
-
   if (id === "KD-02") {
-    const target = Number(d.value ?? 8000);
-    const decimals = Number(d.decimals ?? (String(d.value || "").includes(".") ? 1 : 0));
-    const prefix = d.prefix ?? "";
-    const suffix = d.suffix ?? "%";
-    const rawVal = lerp(0, target, easeOutExpo(clamp(u / 0.55)));
-    const cur = decimals > 0 ? rawVal.toFixed(decimals) : Math.round(rawVal).toLocaleString();
-    const badgePop = easeOutBack(clamp((u - 0.35) / 0.22));
-    const alignRight = shot.person === "split-left";
-    return `
-      <div class="card focus-ring" style="${alignRight ? 'margin-left:auto;width:54%;' : `width:${isPortrait?'92%':'78%'};`}padding:${isPortrait?'64px 44px':'62px 68px'};text-align:center;opacity:${alpha};transform:scale(${lerp(0.92,1,enter)});">
-        <div class="kicker" style="margin-bottom:22px;">${esc(d.kicker || 'VERIFIED METRIC')}</div>
-        <div style="font-size:${isPortrait?'132px':'154px'};font-weight:950;line-height:1.0;letter-spacing:-4px;font-variant-numeric:tabular-nums;color:var(--ink);">
-          <span style="color:var(--gold);font-size:0.65em;vertical-align:top;margin-right:4px;">${esc(prefix)}</span>${cur}<span style="font-size:0.42em;color:var(--gold);margin-left:6px;font-weight:900;">${esc(suffix)}</span>
-        </div>
-        <div style="margin-top:24px;font-size:${subSize}px;font-weight:700;color:var(--muted);">${esc(d.label || '实测核心转化指标')}</div>
-        <div style="margin-top:22px;display:inline-block;padding:10px 22px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:20px;font-weight:800;transform:scale(${badgePop});">${esc(d.delta || '↑ 真实后台数据验证')}</div>
-      </div>`;
+    const target = Number(d.value ?? 8000), decimals = Number(d.decimals ?? (String(d.value || "").includes(".") ? 1 : 0));
+    const cur = decimals > 0 ? lerp(0, target, easeOutExpo(clamp(u / 0.55))).toFixed(decimals) : Math.round(lerp(0, target, easeOutExpo(clamp(u / 0.55)))).toLocaleString();
+    const badgePop = easeOutBack(clamp((u - 0.35) / 0.22)), alignRight = shot.person === "split-left";
+    return `<div class="card focus-ring" style="${alignRight ? 'margin-left:auto;width:54%;' : `width:${isPortrait?'92%':'78%'};`}padding:62px 68px;background:var(--surface-solid);text-align:center;opacity:${alpha};transform:scale(${lerp(0.92,1,enter)});"><div class="kicker" style="margin-bottom:22px;">${esc(d.kicker || 'VERIFIED METRIC')}</div><div style="font-size:${isPortrait?'132px':'154px'};font-weight:950;line-height:1.0;letter-spacing:-4px;font-variant-numeric:tabular-nums;"><span style="color:var(--gold);font-size:0.65em;vertical-align:top;margin-right:4px;">${esc(d.prefix ?? "")}</span>${cur}<span style="font-size:0.42em;color:var(--gold);margin-left:6px;">${esc(d.suffix ?? "%")}</span></div><div style="margin-top:24px;font-size:${subSize}px;font-weight:700;color:var(--muted);">${esc(d.label || '实测核心指标')}</div><div style="margin-top:22px;display:inline-block;padding:10px 22px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:20px;font-weight:800;transform:scale(${badgePop});">${esc(d.delta || '↑ 实测数据验证')}</div></div>`;
   }
-
   if (id === "KD-03") {
-    const items = d.items || [
-      { tag: "01", title: "拖进原片", desc: "自动语音转写，精准剔除气口与口水词" },
-      { tag: "02", title: "智能配镜", desc: "按情绪节拍自动调用 22 套旗舰级电影动效" },
-      { tag: "03", title: "全网分发", desc: "一稿同步小红书、公众号、抖音、快手与 B站" }
-    ];
-    const cols = isPortrait ? "1fr" : "repeat(3, 1fr)";
+    const items = d.items || [{ tag: "01", title: "拖进原片", desc: "自动语音转写，精准剔除气口与重复" }, { tag: "02", title: "智能配镜", desc: "按情绪节拍调用 37 套电影母镜头" }, { tag: "03", title: "存成技能", desc: "下次换新素材直接复用同一套剪法" }];
     const cardsHtml = items.slice(0, 3).map((it, i) => {
       const p = easeOutExpo(clamp((u - i * 0.12) / 0.28));
-      return `
-        <div class="card ${i===1?'focus-ring':''}" style="padding:38px 34px;opacity:${p * exit};transform:translateY(${lerp(64, 0, p)}px);display:flex;flex-direction:column;gap:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:20px;font-weight:900;color:var(--accent);">${esc(it.tag || '0'+(i+1))}</span>
-            <span style="width:36px;height:6px;border-radius:99px;background:var(--accent2);"></span>
-          </div>
-          <div style="font-size:34px;font-weight:900;line-height:1.25;">${esc(it.title)}</div>
-          <div style="font-size:21px;color:var(--muted);line-height:1.6;">${esc(it.desc)}</div>
-        </div>`;
+      return `<div class="card ${i===1?'focus-ring':''}" style="padding:38px 34px;background:var(--surface-solid);opacity:${p * exit};transform:translateY(${lerp(64, 0, p)}px);display:flex;flex-direction:column;gap:16px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:20px;font-weight:900;color:var(--accent);">${esc(it.tag || '0'+(i+1))}</span><span style="width:36px;height:6px;border-radius:99px;background:var(--accent2);"></span></div><div style="font-size:34px;font-weight:900;">${esc(it.title)}</div><div style="font-size:21px;color:var(--muted);line-height:1.6;">${esc(it.desc)}</div></div>`;
     }).join("");
-    return `
-      <div style="width:100%;max-width:1520px;opacity:${exit};">
-        <div style="margin-bottom:34px;display:flex;align-items:center;justify-content:space-between;">
-          <h2 style="font-size:${isPortrait?'48px':'52px'};font-weight:900;">${esc(d.title || '三步跑通自动化内容产线')}</h2>
-          <span class="kicker">${esc(d.kicker || '3-STEP ENGINE')}</span>
-        </div>
-        <div style="display:grid;grid-template-columns:${cols};gap:26px;">${cardsHtml}</div>
-      </div>`;
+    return `<div style="width:100%;max-width:1520px;opacity:${exit};"><div style="margin-bottom:34px;display:flex;align-items:center;justify-content:space-between;"><h2 style="font-size:52px;font-weight:900;">${esc(d.title || '三步跑通自动化内容产线')}</h2><span class="kicker">${esc(d.kicker || '3-STEP ENGINE')}</span></div><div style="display:grid;grid-template-columns:${isPortrait?'1fr':'repeat(3,1fr)'};gap:26px;">${cardsHtml}</div></div>`;
   }
-
   if (id === "KD-04") {
-    const pLeft = easeOutExpo(clamp(u / 0.25)), pRight = easeOutExpo(clamp((u - 0.16) / 0.28));
-    return `
-      <div style="width:100%;max-width:1480px;display:grid;grid-template-columns:${isPortrait?'1fr':'1fr 1fr'};gap:30px;opacity:${exit};">
-        <div class="card" style="padding:46px 42px;opacity:${pLeft};transform:translateX(${lerp(-48,0,pLeft)}px);border-top:6px solid var(--warn);">
-          <div style="font-size:17px;font-weight:900;color:var(--warn);margin-bottom:16px;">✕ ${esc(d.leftTag || '传统手工剪辑')}</div>
-          <div style="font-size:40px;font-weight:900;margin-bottom:22px;">${esc(d.leftTitle || '拍 5 分钟，剪 4 小时')}</div>
-          <p style="font-size:22px;color:var(--muted);line-height:1.7;">${esc(d.leftDesc || '手动删气口、逐字校对字幕、熬夜做特效。')}</p>
-        </div>
-        <div class="card focus-ring" style="padding:46px 42px;opacity:${pRight};transform:translateX(${lerp(48,0,pRight)}px);border-top:6px solid var(--accent2);">
-          <div style="font-size:17px;font-weight:900;color:var(--accent2);margin-bottom:16px;">✓ ${esc(d.rightTag || 'KANVIS AI 流水线')}</div>
-          <div style="font-size:40px;font-weight:900;margin-bottom:22px;">${esc(d.rightTitle || '丢进原片，20 分钟直出')}</div>
-          <p style="font-size:22px;color:var(--muted);line-height:1.7;">${esc(d.rightDesc || 'AI 自动完成剪辑、3D 动效、音效卡点与双海报。')}</p>
-        </div>
-      </div>`;
+    const pL = easeOutExpo(clamp(u / 0.25)), pR = easeOutExpo(clamp((u - 0.16) / 0.28));
+    return `<div style="width:100%;max-width:1480px;display:grid;grid-template-columns:${isPortrait?'1fr':'1fr 1fr'};gap:30px;opacity:${exit};"><div class="card" style="padding:46px 42px;background:var(--surface-solid);opacity:${pL};transform:translateX(${lerp(-48,0,pL)}px);border-top:6px solid var(--warn);"><div style="font-size:17px;font-weight:900;color:var(--warn);margin-bottom:16px;">✕ ${esc(d.leftTag || '传统手工剪辑')}</div><div style="font-size:40px;font-weight:900;margin-bottom:22px;">${esc(d.leftTitle || '拍 5 分钟，剪 4 小时')}</div><p style="font-size:22px;color:var(--muted);line-height:1.7;">${esc(d.leftDesc || '手动删气口、逐字对字幕、熬夜做动效。')}</p></div><div class="card focus-ring" style="padding:46px 42px;background:var(--surface-solid);opacity:${pR};transform:translateX(${lerp(48,0,pR)}px);border-top:6px solid var(--accent2);"><div style="font-size:17px;font-weight:900;color:var(--accent2);margin-bottom:16px;">✓ ${esc(d.rightTag || 'AI 技能流水线')}</div><div style="font-size:40px;font-weight:900;margin-bottom:22px;">${esc(d.rightTitle || '5 分钟连剪 3 条')}</div><p style="font-size:22px;color:var(--muted);line-height:1.7;">${esc(d.rightDesc || '自动剪口误、配字幕、做卡片并复用剪法。')}</p></div></div>`;
   }
-
   if (id === "KD-05") {
     const sweep = easeOutExpo(clamp((u - 0.22) / 0.36));
-    return `
-      <div class="card" style="width:${isPortrait?'92%':'82%'};padding:64px 72px;opacity:${alpha};transform:translateY(${lerp(36,0,enter)}px);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;border-bottom:1px solid var(--border);padding-bottom:18px;">
-          <span style="font-size:17px;font-weight:800;color:var(--muted);">${esc(d.source || 'KANVIS DIRECTOR · 2026')}</span>
-          <span class="kicker">${esc(d.kicker || 'KEY INSIGHT')}</span>
-        </div>
-        <p style="font-size:44px;font-weight:800;line-height:1.58;">
-          ${esc(d.lead || '真正拉开播放差距的是：')}
-          <span style="padding:4px 10px;border-radius:8px;color:var(--highlight-ink);background-image:linear-gradient(var(--highlight-bg),var(--highlight-bg));background-repeat:no-repeat;background-size:${Math.round(sweep*100)}% 100%;">${esc(d.highlight || '连续运镜 + 真实数据证据 + 精准声画卡点')}</span>
-        </p>
-      </div>`;
+    return `<div class="card" style="width:82%;padding:64px 72px;background:var(--surface-solid);opacity:${alpha};transform:translateY(${lerp(36,0,enter)}px);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;border-bottom:1px solid var(--border);padding-bottom:18px;"><span style="font-size:17px;font-weight:800;color:var(--muted);">${esc(d.source || 'KANVIS DIRECTOR · 2026')}</span><span class="kicker">${esc(d.kicker || 'KEY INSIGHT')}</span></div><p style="font-size:44px;font-weight:800;line-height:1.58;">${esc(d.lead || '真正拉开效率差距的是：')}<span style="padding:4px 10px;border-radius:8px;color:var(--highlight-ink);background-image:linear-gradient(var(--highlight-bg),var(--highlight-bg));background-repeat:no-repeat;background-size:${Math.round(sweep*100)}% 100%;">${esc(d.highlight || '把验证过的剪法沉淀成可复用 Skill')}</span></p></div>`;
   }
-
   if (id === "KD-06") {
-    const lines = d.lines || ["$ kanvis-director render --skin dark-studio --auto-sfx", "[1/3] Dynamic person matte + 30fps RMS... OK", "[2/3] Three.js PBR 3D + 2.5D Pan... OK", "[3/3] Lossless NVENC H.264 -14.0 LUFS... PASS"];
+    const lines = d.lines || ["$ kanvis-director render --style tutorial-dark --motion-blur 3", "[1/3] Dynamic person matte + 30fps RMS... OK", "[2/3] Log-zoom macro camera + Rough SVG annotations... OK", "[3/3] Lossless NVENC H.264 -14.0 LUFS... PASS"];
     const shown = Math.max(1, Math.floor(lerp(1, lines.length + 0.99, clamp(u / 0.72))));
-    const htmlLines = lines.slice(0, shown).map((ln, idx) => `<div style="margin:12px 0;color:${idx===0?'#E2E8F0':(idx===lines.length-1?'#34D399':'#93C5FD')};">${esc(ln)}</div>`).join("");
-    return `
-      <div style="width:${isPortrait?'94%':'80%'};background:#0B1120;border:1px solid rgba(148,163,184,0.28);border-radius:20px;overflow:hidden;opacity:${alpha};">
-        <div style="height:44px;background:#1E293B;padding:0 20px;display:flex;align-items:center;gap:10px;">
-          <span style="width:12px;height:12px;border-radius:50%;background:#EF4444;"></span><span style="width:12px;height:12px;border-radius:50%;background:#F59E0B;"></span><span style="width:12px;height:12px;border-radius:50%;background:#22C55E;"></span>
-          <span style="margin-left:12px;color:#94A3B8;font-size:15px;font-family:monospace;">kanvis-director v3.0</span>
-        </div>
-        <div style="padding:34px 38px;font-family:Consolas,monospace;font-size:24px;line-height:1.7;min-height:300px;">${htmlLines}</div>
-      </div>`;
+    return `<div style="width:80%;background:#0B1120;border:1px solid rgba(148,163,184,0.28);border-radius:20px;overflow:hidden;opacity:${alpha};"><div style="height:44px;background:#1E293B;padding:0 20px;display:flex;align-items:center;gap:10px;"><span style="width:12px;height:12px;border-radius:50%;background:#EF4444;"></span><span style="width:12px;height:12px;border-radius:50%;background:#F59E0B;"></span><span style="width:12px;height:12px;border-radius:50%;background:#22C55E;"></span><span style="margin-left:12px;color:#94A3B8;font-size:15px;font-family:monospace;">kanvis-director v4.0</span></div><div style="padding:34px 38px;font-family:Consolas,monospace;font-size:24px;line-height:1.7;min-height:300px;">${lines.slice(0, shown).map((ln, idx) => `<div style="margin:12px 0;color:${idx===0?'#E2E8F0':(idx===lines.length-1?'#34D399':'#93C5FD')};">${esc(ln)}</div>`).join("")}</div></div>`;
   }
-
-  if (id === "KD-07" || id === "KD-08" || id === "KD-09" || id === "KD-10" || id === "KD-11" || id === "KD-12" || id === "KD-13" || id === "KD-14") {
-    // Delegate to concise unified v2 cards (preserving all v2 IDs)
-    if (id === "KD-09") {
-      const p = easeOutExpo(clamp(u / 0.65)), dashLen = 1100, offset = Math.round(dashLen * (1 - p));
-      const alignRight = shot.person === "split-left";
-      return `
-        <div class="card focus-ring" style="${alignRight ? 'margin-left:auto;width:54%;' : 'width:82%;'}padding:46px 50px;opacity:${alpha};">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
-            <h2 style="font-size:38px;font-weight:900;">${esc(d.title || '流量爆发增长拐点')}</h2>
-            <span class="kicker">${esc(d.kicker || 'GROWTH')}</span>
-          </div>
-          <svg viewBox="0 0 1000 340" style="width:100%;height:auto;overflow:visible;">
-            <line x1="40" y1="300" x2="960" y2="300" stroke="var(--border)" stroke-width="2" />
-            <path d="M 50 285 C 260 278, 420 245, 580 170 C 710 110, 820 58, 940 26" fill="none" stroke="var(--gold)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${dashLen}" stroke-dashoffset="${offset}" />
-          </svg>
-        </div>`;
-    }
-    return `
-      <div class="card focus-ring" style="width:80%;padding:56px 62px;opacity:${alpha};text-align:center;">
-        <div class="kicker" style="margin-bottom:20px;">${esc(d.kicker || id)}</div>
-        <h2 style="font-size:52px;font-weight:950;margin-bottom:18px;">${esc(d.title || d.backTitle || '标准化 AI 动效流水线')}</h2>
-        <p style="font-size:25px;color:var(--muted);">${esc(d.desc || d.subtitle || '')}</p>
-      </div>`;
+  if (id === "KD-07") {
+    const nodes = d.nodes || [{ tag: "INPUT", title: "拖入口播原片" }, { tag: "AGENT", title: "调用剪辑 Skill" }, { tag: "OUTPUT", title: "直出 1080P 成片" }];
+    return `<div style="width:90%;max-width:1540px;opacity:${alpha};"><div style="text-align:center;margin-bottom:44px;"><span class="kicker">${esc(d.kicker || 'WORKFLOW')}</span><h2 style="font-size:54px;font-weight:950;margin-top:16px;">${esc(d.title || '三节点自动化链路')}</h2></div><div style="display:flex;align-items:center;justify-content:space-between;gap:24px;">${nodes.map((nd, i) => {
+      const p = easeOutBack(clamp((u - i * 0.16) / 0.28));
+      return `${i > 0 ? `<div style="font-size:44px;color:var(--accent);font-weight:950;opacity:${clamp(p)};">→</div>` : ""}<div class="card ${i===1?'focus-ring':''}" style="flex:1;padding:42px 32px;background:var(--surface-solid);text-align:center;opacity:${clamp(p)};transform:scale(${lerp(0.85,1,p).toFixed(3)});"><div class="kicker" style="margin-bottom:16px;">${esc(nd.tag || 'STEP 0'+(i+1))}</div><div style="font-size:36px;font-weight:950;">${esc(nd.title)}</div></div>`;
+    }).join("")}</div></div>`;
+  }
+  if (id === "KD-08") {
+    const bars = d.bars || [{ label: "手工剪辑", value: 25 }, { label: "半自动模板", value: 58 }, { label: "AI Skill 复用", value: 96, highlight: true }];
+    return `<div class="card focus-ring" style="width:82%;padding:50px 56px;background:var(--surface-solid);opacity:${alpha};"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:36px;"><h2 style="font-size:44px;font-weight:950;">${esc(d.title || '效率对比')}</h2><span class="kicker">${esc(d.kicker || 'BENCHMARK')}</span></div><div style="display:flex;align-items:flex-end;gap:42px;height:360px;padding-top:20px;">${bars.map((b, i) => {
+      const p = easeOutExpo(clamp((u - i * 0.12) / 0.45));
+      const h = Math.max(16, Math.round(b.value * 2.9 * p));
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;"><div style="font-size:32px;font-weight:950;color:${b.highlight ? 'var(--gold)' : 'var(--ink)'};">${Math.round(b.value * p)}</div><div style="width:100%;height:${h}px;border-radius:16px 16px 6px 6px;background:${b.highlight ? 'var(--accent)' : 'var(--bg2)'};border:1px solid var(--border);"></div><div style="font-size:24px;font-weight:800;color:var(--muted);">${esc(b.label)}</div></div>`;
+    }).join("")}</div></div>`;
+  }
+  if (id === "KD-09") {
+    const p = easeOutExpo(clamp(u / 0.65)), dashLen = 1100, offset = Math.round(dashLen * (1 - p));
+    const alignRight = shot.person === "split-left";
+    return `<div class="card focus-ring" style="${alignRight ? 'margin-left:auto;width:54%;' : 'width:82%;'}padding:46px 50px;background:var(--surface-solid);opacity:${alpha};"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;"><h2 style="font-size:38px;font-weight:900;">${esc(d.title || '流量爆发增长拐点')}</h2><span class="kicker">${esc(d.kicker || 'GROWTH')}</span></div><svg viewBox="0 0 1000 340" style="width:100%;height:auto;overflow:visible;"><line x1="40" y1="300" x2="960" y2="300" stroke="var(--border)" stroke-width="2" /><path d="M 50 285 C 260 278, 420 245, 580 170 C 710 110, 820 58, 940 26" fill="none" stroke="var(--gold)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${dashLen}" stroke-dashoffset="${offset}" /></svg></div>`;
+  }
+  if (id === "KD-10") {
+    const rows = d.rows || ["剪掉口误与重复停顿", "自动生成关键词高亮字幕", "重点内容一键转视觉卡片", "把剪法存为 Skill 永久复用"];
+    const focusIdx = Math.min(rows.length - 1, Math.floor(u * rows.length));
+    return `<div class="card" style="width:78%;padding:48px 56px;background:var(--surface-solid);opacity:${alpha};"><div class="kicker" style="margin-bottom:26px;">${esc(d.kicker || 'SPOTLIGHT LIST')}</div><div style="display:flex;flex-direction:column;gap:18px;">${rows.map((r, i) => `<div style="padding:20px 26px;border-radius:16px;background:${i===focusIdx?'var(--accent-soft)':'transparent'};border:1.5px solid ${i===focusIdx?'var(--accent)':'var(--border)'};opacity:${i===focusIdx?1:0.38};display:flex;align-items:center;gap:20px;"><span style="font-size:28px;font-weight:950;color:var(--accent);font-family:monospace;">0${i+1}</span><span style="font-size:34px;font-weight:900;">${esc(r)}</span></div>`).join("")}</div></div>`;
+  }
+  if (id === "KD-11") {
+    const flipP = easeInOutCubic(clamp((u - 0.35) / 0.30));
+    const showBack = flipP >= 0.5;
+    const deg = showBack ? lerp(-90, 0, (flipP - 0.5) * 2) : lerp(0, 90, flipP * 2);
+    return `<div style="perspective:1200px;width:76%;opacity:${alpha};"><div class="card focus-ring" style="padding:72px 64px;background:var(--surface-solid);text-align:center;transform:rotateY(${deg.toFixed(1)}deg);"><div class="kicker" style="margin-bottom:24px;">${esc(showBack ? (d.backTag || 'AFTER') : (d.frontTag || 'BEFORE'))}</div><div style="font-size:66px;font-weight:950;line-height:1.2;">${esc(showBack ? (d.backTitle || '一套 Skill 批量复用 100 条') : (d.frontTitle || '每条视频都从零重新折腾'))}</div></div></div>`;
+  }
+  if (id === "KD-12") {
+    const slamP = clamp((u - 0.35) / 0.20);
+    const slamScale = lerp(2.2, 1.0, easeOutExpo(slamP));
+    const shakeX = slamP > 0.7 && slamP < 1 ? Math.sin(slamP * 60) * 8 : 0;
+    return `<div class="card" style="width:78%;padding:64px 70px;background:var(--surface-solid);text-align:center;position:relative;opacity:${alpha};transform:translateX(${shakeX.toFixed(1)}px);"><div class="kicker" style="margin-bottom:20px;">${esc(d.kicker || 'VERDICT')}</div><h2 style="font-size:56px;font-weight:950;margin-bottom:18px;">${esc(d.title || 'AI 剪辑的终点不是工具')}</h2><p style="font-size:26px;color:var(--muted);">${esc(d.desc || '而是把你的审美品味沉淀为可复用的技能资产')}</p>${slamP > 0.01 ? `<div style="margin-top:34px;display:inline-block;padding:12px 36px;border:5px solid var(--accent);border-radius:14px;color:var(--accent);font-size:44px;font-weight:950;transform:rotate(-6deg) scale(${slamScale.toFixed(3)});opacity:${clamp(slamP*2)};">${esc(d.stamp || 'VERIFIED ✓')}</div>` : ""}</div>`;
+  }
+  if (id === "KD-13" || id === "KD-14") {
+    return window.KanvisTutorialLenses.renderTutorialShot(Object.assign({}, shot, { shot: "KD-35" }), u, localT, {
+      stylePack: PLAN.stylePack, brandWatermark: PLAN.watermarkText, avatarFrame: CURRENT_AVATAR_URL, screenFrame: CURRENT_SCREEN_URL
+    });
   }
 
   // KD-15 Closing CTA
   const ctaPop = easeOutBack(clamp((u - 0.18) / 0.28));
-  return `
-    <div style="width:100%;max-width:1200px;text-align:center;opacity:${alpha};transform:scale(${lerp(0.94,1,enter)});">
-      <div class="kicker" style="margin-bottom:24px;">${esc(d.kicker || 'NEXT STEP')}</div>
-      <h2 style="font-size:${isPortrait?'60px':'68px'};font-weight:950;line-height:1.18;margin-bottom:24px;">${esc(d.title || '评论区留言【剪辑】领取完整工作流')}</h2>
-      <p style="font-size:${subSize}px;color:var(--muted);margin-bottom:34px;">${esc(d.subtitle || '我是康少，用 AI 系统放大你的生产力')}</p>
-      <div style="display:inline-block;padding:18px 42px;border-radius:999px;background:var(--gold);color:#111827;font-size:28px;font-weight:950;transform:scale(${ctaPop});">${esc(d.cta || '💬 评论区留个「剪辑」 ✓')}</div>
-    </div>`;
+  return `<div style="width:100%;max-width:1200px;text-align:center;opacity:${alpha};transform:scale(${lerp(0.94,1,enter)});"><div class="kicker" style="margin-bottom:24px;">${esc(d.kicker || 'NEXT STEP')}</div><h2 style="font-size:${isPortrait?'60px':'68px'};font-weight:950;line-height:1.18;margin-bottom:24px;">${esc(d.title || '评论区留言【工作流】获取完整指南')}</h2><p style="font-size:${subSize}px;color:var(--muted);margin-bottom:34px;">${esc(d.subtitle || '我是康少，用 AI 系统放大你的生产力')}</p><div style="display:inline-block;padding:18px 42px;border-radius:999px;background:var(--gold);color:#111827;font-size:28px;font-weight:950;transform:scale(${ctaPop});">${esc(d.cta || '💬 评论区留言【工作流】')}</div></div>`;
 }
 
 window.renderAt = function(t, hasAvatar = false) {
@@ -942,11 +988,11 @@ window.renderAt = function(t, hasAvatar = false) {
   for (const s of shots) {
     if (tc >= s.start && tc <= s.end) { active = s; break; }
   }
-  const dur = Math.max(0.1, (active.end - active.start));
+  const dur = Math.max(0.1, active.end - active.start);
   const localT = clamp(tc - active.start, 0, dur);
   const u = clamp(localT / dur);
 
-  const skin = active.skin || PLAN.skin || "dark-studio";
+  const skin = active.skin || PLAN.skin || "tutorial-dark";
   if (stage.dataset.skin !== skin) stage.dataset.skin = skin;
   document.getElementById("hudShotCode").textContent = `${active.shot || 'KD-01'} · ${skin.toUpperCase()}`;
 
@@ -954,9 +1000,15 @@ window.renderAt = function(t, hasAvatar = false) {
   const rIdx = Math.min(rmsArr.length - 1, Math.max(0, Math.floor(tc * 30)));
   const curRms = rmsArr.length ? (rmsArr[rIdx] || 0.15) : (0.35 + 0.35 * Math.abs(Math.sin(tc * 8)));
 
-  updatePersonState(active, u, hasAvatar);
+  if (window.KanvisPostFx) {
+    window.KanvisPostFx.triggerSweep(0);
+    window.KanvisPostFx.triggerImpactFlash(0);
+  }
+
+  updatePersonState(active, u, localT, hasAvatar);
   document.getElementById("scene-root").innerHTML = renderShotHTML(active, u, localT, isPortrait, curRms);
   updateThree(active, u, localT);
+  updateCrystalCanvases(active, localT);
 
   const subs = PLAN.subtitles || [];
   let curSub = "";

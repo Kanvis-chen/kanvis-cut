@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Director v3.5 — Deterministic Talking-Head + PBR 3D + 2.5D + Auto-BGM Renderer (MIT).
+"""Kanvis Cut v4.0 — Unified 37-Lens Deterministic Video Renderer (MIT).
 
 Features:
-- Local 127.0.0.1 HTTP stage server (zero file:// WebGL CORS texture taint)
-- Pixel-accurate OpenCV frame feeding for `--avatar <talk.mp4>` and `--matte <matte.mp4|webm|mask.png>`
-- Automatic 30fps voice RMS extraction to drive live audio waveforms (`KD-22`)
-- Pure-math copyright-free procedural ambient BGM fallback (`--auto-bgm`) or custom `--bgm` / `--sfx-dir`
-- Hardware NVENC (`h264_nvenc`) auto-detection with cross-platform `libx264` fallback
+- 37 Mother Lenses (KD-01..KD-37) & 6 Style Packs (incl. `tutorial-dark`)
+- Zero-lag OpenCV frame feeding for `--avatar <talk.mp4>`, `--matte <matte.mp4|webm|png>`, and `--screen <screen.mp4>`
+- True 180-degree shutter-angle Subframe Motion Blur (`--motion-blur 1|3|5` or `--auto-blur`)
+- Local 127.0.0.1 HTTP stage server with `/fonts/` and `/local-assets/` zero-CORS routes
+- Pure-math copyright-free procedural ambient BGM fallback (`--auto-bgm`) + optional custom `--bgm` / `--sfx-dir`
+- Automatic NVENC (`h264_nvenc`) detection with cross-platform `libx264` fallback
 """
 import argparse
 import base64
-import functools
 import http.server
 import json
+import mimetypes
 import os
 import re
 import socketserver
 import subprocess
 import sys
 import threading
+import urllib.parse
 import wave
 from pathlib import Path
 
@@ -29,9 +31,8 @@ from playwright.sync_api import sync_playwright
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR / "core"))
-from compliance import check_copyright_hygiene  # noqa: E402
+from compliance import FONTS_DIR, check_copyright_hygiene, resolve_brand_icon  # noqa: E402
 
-STAGE_HTML = SKILL_DIR / "engine" / "director_stage.html"
 LENSES_JSON = SKILL_DIR / "lenses.json"
 STYLES_DIR = SKILL_DIR / "styles"
 
@@ -79,26 +80,22 @@ def read_wav_f32(wav_path: Path, ff: str, sr: int = 48000) -> np.ndarray:
 
 
 def synthesize_ambient_bgm(duration: float, sr: int = 48000) -> np.ndarray:
-    """100% pure-math copyright-free warm ambient tech pad + soft pulse."""
+    """100% pure-math copyright-free warm ambient tech pad + subtle pulse."""
     n = int(round(duration * sr))
     t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
-    # Warm minor-9th chord pad (A2=110, E3=164.81, B3=246.94, C4=261.63)
     pad = (
         0.35 * np.sin(2.0 * np.pi * 110.0 * t)
         + 0.24 * np.sin(2.0 * np.pi * 164.81 * t + 0.4)
         + 0.16 * np.sin(2.0 * np.pi * 246.94 * t + 1.1)
         + 0.12 * np.sin(2.0 * np.pi * 261.63 * t + 2.0)
     )
-    # Gentle 110 BPM sidechain breath
     pulse = 0.72 + 0.28 * np.sin(2.0 * np.pi * (110.0 / 60.0) * t)
     sig = (pad * pulse * 0.22).astype(np.float32)
-    # Subtle stereo shimmer
-    left = sig * (0.95 + 0.05 * np.sin(2.0 * np.pi * 0.25 * t))
-    right = sig * (0.95 - 0.05 * np.sin(2.0 * np.pi * 0.25 * t))
-    return np.stack([left, right], axis=-1)
+    shimmer = (0.04 * np.sin(2.0 * np.pi * 329.63 * t + 0.7) * pulse).astype(np.float32)
+    return np.stack([sig + shimmer, sig - shimmer], axis=1)
 
 
-def extract_rms_30fps(audio_path: Path | None, ff: str, duration: float) -> list[float]:
+def extract_rms_30fps(audio_path: Path | None, duration: float, ff: str) -> list[float]:
     if not audio_path or not audio_path.exists():
         return []
     sr = 24000
@@ -111,14 +108,48 @@ def extract_rms_30fps(audio_path: Path | None, ff: str, duration: float) -> list
     mono = np.frombuffer(p.stdout, dtype=np.float32)
     hop = sr // 30
     n = int(round(duration * 30))
-    vals = []
-    for i in range(n):
-        seg = mono[i * hop : (i + 1) * hop]
-        vals.append(float(np.sqrt(np.mean(seg * seg))) if len(seg) else 0.0)
+    vals = [float(np.sqrt(np.mean(mono[i * hop : (i + 1) * hop] ** 2))) if len(mono[i * hop : (i + 1) * hop]) else 0.0 for i in range(n)]
     if not vals or float(np.percentile(vals, 95)) < 1e-4:
         return []
     p95 = max(1e-5, float(np.percentile(vals, 95)))
     return [round(min(1.0, v / p95), 3) for v in vals]
+
+
+def resolve_plan_assets(obj, asset_registry: dict[str, Path], plan_dir: Path):
+    """Recursively resolves `brand:<key>` icons and local image paths to zero-CORS `/local-assets/<id>` URLs."""
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if isinstance(v, str) and (
+                v.startswith("brand:")
+                or (
+                    k in ("image", "icon", "leftIcon", "rightIcon", "appIcon", "badgeIcon", "thumbImg")
+                    and v
+                    and not v.startswith(("http://", "https://", "data:", "/"))
+                )
+            ):
+                resolved_path = None
+                if v.startswith("brand:"):
+                    rp = resolve_brand_icon(v)
+                    resolved_path = Path(rp) if rp else None
+                else:
+                    cand = Path(v)
+                    if not cand.is_absolute():
+                        cand = (plan_dir / cand).resolve()
+                    if cand.exists():
+                        resolved_path = cand
+                if resolved_path and resolved_path.exists():
+                    aid = f"a{len(asset_registry)}_{resolved_path.name}"
+                    asset_registry[aid] = resolved_path
+                    out[k] = f"/local-assets/{urllib.parse.quote(aid)}"
+                else:
+                    out[k] = v
+            else:
+                out[k] = resolve_plan_assets(v, asset_registry, plan_dir)
+        return out
+    if isinstance(obj, list):
+        return [resolve_plan_assets(x, asset_registry, plan_dir) for x in obj]
+    return obj
 
 
 def build_master_audio(
@@ -142,30 +173,27 @@ def build_master_audio(
         master[:n] += v[:n]
 
     env_bgm = os.environ.get("KANVIS_BGM", "").strip()
-    use_bgm = bgm_path if (bgm_path and bgm_path.exists()) else (Path(env_bgm) if (auto_bgm and env_bgm and Path(env_bgm).exists()) else None)
+    use_bgm = bgm_path if (bgm_path and bgm_path.exists()) else (Path(env_bgm) if (env_bgm and Path(env_bgm).exists()) else None)
     if use_bgm:
         b = read_wav_f32(use_bgm, ff, sr)
         if len(b) < total_samples:
             reps = (total_samples // max(1, len(b))) + 2
             b = np.tile(b, (reps, 1))
-        b = b[:total_samples] * (0.14 if voice_path else 0.42)
+        b = b[:total_samples] * (0.14 if voice_path else 0.45)
+        fade_n = min(total_samples, int(2.5 * sr))
+        if fade_n > 0:
+            b[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)[:, None]
+        master += b
     elif auto_bgm:
-        b = synthesize_ambient_bgm(duration, sr) * (0.28 if voice_path else 0.85)
-    else:
-        b = None
-
-    if b is not None:
-        fade_in = min(total_samples, int(0.4 * sr))
-        fade_out = min(total_samples, int(2.2 * sr))
-        if fade_in > 0:
-            b[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)[:, None]
-        if fade_out > 0:
-            b[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)[:, None]
-        master += b[:total_samples]
+        b = synthesize_ambient_bgm(duration, sr)[:total_samples] * (0.16 if voice_path else 0.55)
+        fade_n = min(total_samples, int(2.5 * sr))
+        if fade_n > 0:
+            b[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)[:, None]
+        master += b
 
     env_sfx = os.environ.get("KANVIS_SFX_DIR", "").strip()
-    resolved_sfx = sfx_dir if (sfx_dir and sfx_dir.exists()) else (Path(env_sfx) if (env_sfx and Path(env_sfx).exists()) else None)
-    if auto_sfx and resolved_sfx and resolved_sfx.exists():
+    active_sfx = sfx_dir if (sfx_dir and sfx_dir.exists()) else (Path(env_sfx) if (env_sfx and Path(env_sfx).exists()) else (SKILL_DIR / "assets" / "sfx"))
+    if auto_sfx and active_sfx.exists():
         lenses_meta = json.loads(LENSES_JSON.read_text(encoding="utf-8"))
         default_map = {s["id"]: s.get("default_sfx", "whoosh-short") for s in lenses_meta.get("shots", [])}
         sfx_cache: dict[str, np.ndarray] = {}
@@ -173,29 +201,47 @@ def build_master_audio(
         cues: list[tuple[float, str, float]] = []
         for sh in plan.get("shots", []):
             st = float(sh.get("start", 0.0))
+            dur = float(sh.get("end", st + 3.0)) - st
             sid = sh.get("shot", "KD-01")
+            d = sh.get("data", {})
             sfx_name = sh.get("sfx") or default_map.get(sid, "whoosh-short")
             if sfx_name != "none":
                 cues.append((max(0.02, st), f"{sfx_name}.wav" if not sfx_name.endswith(".wav") else sfx_name, 0.34))
-            dur = float(sh.get("end", st + 3.0)) - st
             if sid == "KD-20":
-                panels = sh.get("data", {}).get("panels", [1, 2, 3])
+                panels = d.get("panels", [1, 2, 3])
                 for p_i in range(1, len(panels)):
                     cues.append((st + dur * (p_i / max(1, len(panels) - 1)) * 0.85, "whoosh-short.wav", 0.30))
             elif sid == "KD-21":
                 cues.append((st + dur * 0.34, "click.wav", 0.36))
                 cues.append((st + dur * 0.76, "tap.wav", 0.32))
                 cues.append((st + dur * 0.86, "confirm.wav", 0.38))
+            elif sid == "KD-33":
+                cues.append((st + dur * 0.50, "whoosh-short.wav", 0.28))
+                cues.append((st + dur * 0.66, "click.wav", 0.38))
+            elif sid == "KD-35":
+                for cl in d.get("clicks", []):
+                    cues.append((st + float(cl.get("at", 0)), "click.wav", 0.38))
+                for ci in d.get("circles", []):
+                    cues.append((st + float(ci.get("at", 0)), "whoosh-short.wav", 0.24))
+                if d.get("dragFile"):
+                    cues.append((st + float(d["dragFile"].get("landAt", dur * 0.8)), "pop.wav", 0.34))
+            elif sid == "KD-36":
+                cues.append((st + 0.15, "typing.wav", 0.28))
+                if d.get("mode", "typewriter-to-split") != "typewriter-only":
+                    cues.append((st + float(d.get("splitAt", dur * 0.44)), "whoosh-short.wav", 0.32))
+                    cues.append((st + float(d.get("applyAt", dur * 0.88)), "confirm.wav", 0.38))
+            elif sid == "KD-37":
+                cues.append((st + float(d.get("clickAt", dur * 0.62)), "confirm.wav", 0.40))
 
         for t_sec, fname, gain in cues:
-            fp = resolved_sfx / fname
+            fp = active_sfx / fname
             if not fp.exists():
                 continue
             if fname not in sfx_cache:
                 sfx_cache[fname] = read_wav_f32(fp, ff, sr)
             s_arr = sfx_cache[fname]
             idx0 = int(round(t_sec * sr))
-            if idx0 < total_samples:
+            if 0 <= idx0 < total_samples:
                 n = min(len(s_arr), total_samples - idx0)
                 master[idx0 : idx0 + n] += s_arr[:n] * gain
 
@@ -209,56 +255,84 @@ def build_master_audio(
         wf.writeframes(pcm16.tobytes())
 
 
+class VideoFrameFeeder:
+    """Zero-lag deterministic OpenCV frame extractor (avatar, matte, or screen recording)."""
+
+    def __init__(self, video_path: Path | None, w: int, h: int):
+        self.w, self.h = w, h
+        self.cap = cv2.VideoCapture(str(video_path)) if (video_path and video_path.exists()) else None
+        self.fps = (self.cap.get(cv2.CAP_PROP_FPS) or 30.0) if self.cap else 30.0
+        self.total = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)) if self.cap else 0
+        self._last_idx = -1
+        self._last_bgr = None
+
+    @property
+    def active(self) -> bool:
+        return self.cap is not None and self.total > 0
+
+    def read_bgr(self, t: float):
+        if not self.active:
+            return None
+        f_idx = max(0, int(round(t * self.fps))) % self.total
+        if f_idx == self._last_idx and self._last_bgr is not None:
+            return self._last_bgr
+        self.cap.set(cv2.CAP_PROP_POS_FRAMES, f_idx)
+        ok, bgr = self.cap.read()
+        if not ok:
+            return None
+        if (bgr.shape[1], bgr.shape[0]) != (self.w, self.h):
+            bgr = cv2.resize(bgr, (self.w, self.h))
+        self._last_idx = f_idx
+        self._last_bgr = bgr
+        return bgr
+
+    def get_jpg_data_url(self, t: float) -> str:
+        bgr = self.read_bgr(t)
+        if bgr is None:
+            return ""
+        _, jpg = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+        return "data:image/jpeg;base64," + base64.b64encode(jpg.tobytes()).decode("ascii")
+
+    def close(self):
+        if self.cap:
+            self.cap.release()
+
+
 class PersonFrameFeeder:
-    """Zero-lag deterministic frame extractor for talking-head + dynamic alpha matte."""
+    """Deterministic talking-head + dynamic alpha matte feeder."""
 
     def __init__(self, avatar_path: Path | None, matte_path: Path | None, w: int, h: int):
         self.w, self.h = w, h
-        self.cap_av = cv2.VideoCapture(str(avatar_path)) if (avatar_path and avatar_path.exists()) else None
-        self.av_fps = (self.cap_av.get(cv2.CAP_PROP_FPS) or 30.0) if self.cap_av else 30.0
-        self.av_total = int(self.cap_av.get(cv2.CAP_PROP_FRAME_COUNT)) if self.cap_av else 0
-
+        self.avatar = VideoFrameFeeder(avatar_path, w, h)
         self.static_mask = None
-        self.cap_mt = None
+        self.matte = None
         if matte_path and matte_path.exists():
             if matte_path.suffix.lower() in (".png", ".jpg", ".jpeg"):
-                im = cv2.imread(str(matte_path), cv2.IMREAD_UNCHANGED)
+                raw = np.fromfile(str(matte_path), dtype=np.uint8)
+                im = cv2.imdecode(raw, cv2.IMREAD_UNCHANGED)
                 if im is not None:
                     alpha = im[:, :, 3] if (im.ndim == 3 and im.shape[2] == 4) else cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
                     self.static_mask = cv2.resize(alpha, (w, h))
             else:
-                self.cap_mt = cv2.VideoCapture(str(matte_path))
-                self.mt_fps = self.cap_mt.get(cv2.CAP_PROP_FPS) or self.av_fps
-                self.mt_total = int(self.cap_mt.get(cv2.CAP_PROP_FRAME_COUNT))
+                self.matte = VideoFrameFeeder(matte_path, w, h)
 
     @property
     def active(self) -> bool:
-        return self.cap_av is not None and self.av_total > 0
+        return self.avatar.active
 
     def get_data_urls(self, t: float, need_fg: bool) -> tuple[str, str]:
-        if not self.active:
+        bgr = self.avatar.read_bgr(t)
+        if bgr is None:
             return "", ""
-        f_idx = max(0, int(round(t * self.av_fps))) % self.av_total
-        self.cap_av.set(cv2.CAP_PROP_POS_FRAMES, f_idx)
-        ok, bgr = self.cap_av.read()
-        if not ok:
-            return "", ""
-        if (bgr.shape[1], bgr.shape[0]) != (self.w, self.h):
-            bgr = cv2.resize(bgr, (self.w, self.h))
         _, jpg = cv2.imencode(".jpg", bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
         bg_url = "data:image/jpeg;base64," + base64.b64encode(jpg.tobytes()).decode("ascii")
-
         if not need_fg:
             return bg_url, ""
-
         alpha = self.static_mask
-        if self.cap_mt and self.mt_total > 0:
-            m_idx = max(0, int(round(t * self.mt_fps))) % self.mt_total
-            self.cap_mt.set(cv2.CAP_PROP_POS_FRAMES, m_idx)
-            ok_m, m_fr = self.cap_mt.read()
-            if ok_m:
-                a = m_fr[:, :, 3] if (m_fr.ndim == 3 and m_fr.shape[2] == 4) else cv2.cvtColor(m_fr, cv2.COLOR_BGR2GRAY)
-                alpha = cv2.resize(a, (self.w, self.h))
+        if self.matte and self.matte.active:
+            m_fr = self.matte.read_bgr(t)
+            if m_fr is not None:
+                alpha = cv2.cvtColor(m_fr, cv2.COLOR_BGR2GRAY)
         if alpha is None:
             return bg_url, ""
         bgra = np.dstack([bgr, alpha])
@@ -267,10 +341,9 @@ class PersonFrameFeeder:
         return bg_url, fg_url
 
     def close(self):
-        if self.cap_av:
-            self.cap_av.release()
-        if self.cap_mt:
-            self.cap_mt.release()
+        self.avatar.close()
+        if self.matte:
+            self.matte.close()
 
 
 def has_nvenc(ff: str) -> bool:
@@ -281,53 +354,103 @@ def has_nvenc(ff: str) -> bool:
         return False
 
 
+def make_http_handler(asset_registry: dict[str, Path]):
+    class StageHandler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(SKILL_DIR), **kwargs)
+
+        def log_message(self, format, *args):
+            pass
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path.startswith("/fonts/"):
+                fname = urllib.parse.unquote(parsed.path[len("/fonts/"):])
+                fpath = FONTS_DIR / fname
+                if fpath.exists():
+                    self._serve_file(fpath)
+                    return
+            if parsed.path.startswith("/local-assets/"):
+                aid = urllib.parse.unquote(parsed.path[len("/local-assets/"):])
+                fpath = asset_registry.get(aid)
+                if fpath and fpath.exists():
+                    self._serve_file(fpath)
+                    return
+            super().do_GET()
+
+        def _serve_file(self, fpath: Path):
+            ctype, _ = mimetypes.guess_type(str(fpath))
+            data = fpath.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype or "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(data)
+
+    return StageHandler
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Kanvis Director v3.5 deterministic MP4 / stills renderer")
+    ap = argparse.ArgumentParser(description="Kanvis Cut v4.0 deterministic MP4 / stills renderer")
     ap.add_argument("--plan", required=True, help="Path to plan.json")
     ap.add_argument("--out", required=True, help="Output MP4 path (or directory when --stills is set)")
-    ap.add_argument("--avatar", default="", help="Optional talking-head MP4 for full/behind/pip/split person states")
+    ap.add_argument("--avatar", default="", help="Optional talking-head MP4 for full/behind/pip/morph person states")
     ap.add_argument("--matte", default="", help="Optional dynamic alpha matte (.mp4/.webm) or mask (.png)")
+    ap.add_argument("--screen", default="", help="Optional real software screen-recording MP4 fed into KD-35/KD-27")
     ap.add_argument("--srt", default="", help="Optional SRT subtitle file")
     ap.add_argument("--audio", default="", help="Optional voiceover WAV/MP3 (defaults to --avatar audio)")
-    ap.add_argument("--bgm", default="", help="Optional BGM audio file path")
-    ap.add_argument("--sfx-dir", default="", help="Optional folder containing WAV SFX cues (whoosh-short.wav, click.wav, etc.)")
-    ap.add_argument("--auto-bgm", action="store_true", help="Mix custom KANVIS_BGM or built-in pure-math ambient pad")
-    ap.add_argument("--auto-sfx", action="store_true", help="Automatically bind transition & UI SFX cues from --sfx-dir")
-    ap.add_argument("--skin", default="", choices=["", "dark-studio", "warm-titanium", "cyber-violet", "obsidian", "editorial", "swiss"])
+    ap.add_argument("--bgm", default="", help="Optional BGM path")
+    ap.add_argument("--sfx-dir", default="", help="Optional directory containing transition/UI WAV SFX")
+    ap.add_argument("--ffmpeg", default="", help="Optional FFmpeg binary path (defaults to FFMPEG_BIN or PATH)")
+    ap.add_argument("--auto-bgm", action="store_true", help="Mix copyright-free ambient BGM (or KANVIS_BGM)")
+    ap.add_argument("--auto-sfx", action="store_true", help="Automatically bind transition & UI SFX cues from --sfx-dir / KANVIS_SFX_DIR")
+    ap.add_argument("--skin", default="", choices=["", "tutorial-dark", "dark-studio", "warm-titanium", "cyber-violet", "obsidian", "editorial", "swiss"])
     ap.add_argument("--style", default="", help="Style pack name from styles/*.json")
     ap.add_argument("--aspect", default="", choices=["", "16:9", "9:16"])
     ap.add_argument("--fps", type=int, default=30, help="Output FPS (30 or 60)")
+    ap.add_argument("--motion-blur", type=int, default=1, help="Subframes per frame for 180-deg shutter motion blur (1=off, 3=smooth, 5=cinema)")
+    ap.add_argument("--auto-blur", action="store_true", help="Use stylePack.motion.motionBlurSubframes automatically")
     ap.add_argument("--stills", default="", help="Comma-separated timestamps in seconds for instant PNG stills")
-    ap.add_argument("--ffmpeg", default="", help="Optional path to ffmpeg binary")
-    ap.add_argument("--skip-hygiene", action="store_true", help="Skip placeholder/brand token check")
+    ap.add_argument("--skip-hygiene", action="store_true", help="Skip copyright token check")
     args = ap.parse_args()
 
     ff = get_ffmpeg(args.ffmpeg)
-    plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    plan_path = Path(args.plan).resolve()
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
     if not args.skip_hygiene:
         check_copyright_hygiene(plan)
-    style_id = args.style or args.skin or plan.get("style") or plan.get("skin") or "dark-studio"
+
+    style_id = args.style or args.skin or plan.get("style") or plan.get("skin") or "tutorial-dark"
     style_file = STYLES_DIR / f"{style_id}.json"
     if style_file.exists():
         plan["stylePack"] = json.loads(style_file.read_text(encoding="utf-8"))
-    if args.skin or args.style:
-        plan["skin"] = style_id
+    plan["skin"] = style_id
     if args.aspect:
         plan["aspect"] = args.aspect
     if args.srt:
         plan["subtitles"] = parse_srt(Path(args.srt))
+
+    asset_registry: dict[str, Path] = {}
+    plan = resolve_plan_assets(plan, asset_registry, plan_path.parent)
 
     aspect = plan.get("aspect", "16:9")
     w, h = (1080, 1920) if aspect == "9:16" else (1920, 1080)
     duration = float(plan.get("duration") or max((s["end"] for s in plan.get("shots", [])), default=12.0))
     plan["duration"] = duration
 
+    subframes = max(1, int(args.motion_blur))
+    if args.auto_blur and plan.get("stylePack"):
+        subframes = max(1, int(plan["stylePack"].get("motion", {}).get("motionBlurSubframes", 1)))
+
     avatar_p = Path(args.avatar).resolve() if args.avatar else None
     matte_p = Path(args.matte).resolve() if args.matte else None
+    screen_p = Path(args.screen).resolve() if args.screen else None
     voice_p = Path(args.audio).resolve() if args.audio else avatar_p
-    plan["rms"] = extract_rms_30fps(voice_p, ff, duration)
+    plan["rms"] = extract_rms_30fps(voice_p, duration, ff)
 
     feeder = PersonFrameFeeder(avatar_p, matte_p, w, h)
+    screen_feeder = VideoFrameFeeder(screen_p, w, h)
     out_path = Path(args.out).resolve()
 
     def active_shot_needs_fg(tc: float) -> bool:
@@ -336,16 +459,10 @@ def main():
                 return s.get("person") == "behind"
         return False
 
-    class QuietHandler(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, fmt, *a):
-            pass
-
-    handler = functools.partial(QuietHandler, directory=str(SKILL_DIR))
-
     class QuietServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
         daemon_threads = True
 
-    httpd = QuietServer(("127.0.0.1", 0), handler)
+    httpd = QuietServer(("127.0.0.1", 0), make_http_handler(asset_registry))
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     stage_url = f"http://127.0.0.1:{port}/engine/director_stage.html"
@@ -366,19 +483,42 @@ def main():
         page.goto(stage_url, wait_until="load")
         page.evaluate("(plan) => window.setPlan(plan)", plan)
 
+        def capture_single_png(tc: float) -> bytes:
+            if feeder.active:
+                bg_u, fg_u = feeder.get_data_urls(tc, active_shot_needs_fg(tc))
+                page.evaluate("([b, f]) => window.setPersonFrame(b, f)", [bg_u, fg_u])
+            if screen_feeder.active:
+                sc_u = screen_feeder.get_jpg_data_url(tc)
+                page.evaluate("(s) => window.setScreenFrame(s)", sc_u)
+            page.evaluate("([t, ha]) => window.renderAt(t, ha)", [tc, feeder.active])
+            raw_b64 = cdp.send("Page.captureScreenshot", {"format": "png", "fromSurface": True})["data"]
+            return base64.b64decode(raw_b64)
+
+        def capture_frame_png(t_center: float) -> bytes:
+            if subframes <= 1:
+                return capture_single_png(t_center)
+            shutter = 0.5 / float(args.fps)
+            acc = None
+            for k in range(subframes):
+                frac = (k / float(subframes - 1)) - 0.5
+                ts = max(0.0, min(duration, t_center + frac * shutter))
+                png_bytes = capture_single_png(ts)
+                arr = cv2.imdecode(np.frombuffer(png_bytes, np.uint8), cv2.IMREAD_COLOR).astype(np.float32)
+                acc = arr if acc is None else (acc + arr)
+            blended = np.clip(acc / float(subframes), 0, 255).astype(np.uint8)
+            _, out_png = cv2.imencode(".png", blended)
+            return out_png.tobytes()
+
         if args.stills:
             out_dir = out_path
             out_dir.mkdir(parents=True, exist_ok=True)
             for t in [float(x.strip()) for x in args.stills.split(",") if x.strip()]:
-                if feeder.active:
-                    bg_u, fg_u = feeder.get_data_urls(t, active_shot_needs_fg(t))
-                    page.evaluate("([b, f]) => window.setPersonFrame(b, f)", [bg_u, fg_u])
-                page.evaluate("([t, ha]) => window.renderAt(t, ha)", [t, feeder.active])
-                raw = cdp.send("Page.captureScreenshot", {"format": "png", "fromSurface": True})["data"]
-                dest = out_dir / f"still_{plan.get('skin','dark-studio')}_{t:05.2f}s.png"
-                dest.write_bytes(base64.b64decode(raw))
+                png_bytes = capture_frame_png(t)
+                dest = out_dir / f"still_{style_id}_{t:05.2f}s.png"
+                dest.write_bytes(png_bytes)
                 print(f"STILL: {dest} ({dest.stat().st_size/1024:.1f} KB)")
             feeder.close()
+            screen_feeder.close()
             browser.close()
             return
 
@@ -388,8 +528,7 @@ def main():
             tmp_audio = out_path.parent / f".{out_path.stem}_mix.wav"
             build_master_audio(
                 tmp_audio, duration, plan, ff,
-                voice_p,
-                Path(args.bgm).resolve() if args.bgm else None,
+                voice_p, Path(args.bgm).resolve() if args.bgm else None,
                 Path(args.sfx_dir).resolve() if args.sfx_dir else None,
                 args.auto_bgm, args.auto_sfx,
             )
@@ -407,17 +546,12 @@ def main():
         cmd += ["-pix_fmt", "yuv420p", "-g", str(args.fps), "-movflags", "+faststart", str(out_path)]
 
         total_frames = int(round(duration * args.fps))
-        print(f"RENDERING v3.5 {w}x{h} @ {args.fps}fps | {total_frames}f ({duration:.2f}s) | style={style_id} | avatar={feeder.active}", flush=True)
+        print(f"RENDERING Kanvis Cut v4.0 {w}x{h} @ {args.fps}fps | {total_frames}f ({duration:.2f}s) | style={style_id} | blur={subframes}x | avatar={feeder.active} | screen={screen_feeder.active}", flush=True)
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         try:
             for i in range(total_frames):
                 t = i / float(args.fps)
-                if feeder.active:
-                    bg_u, fg_u = feeder.get_data_urls(t, active_shot_needs_fg(t))
-                    page.evaluate("([b, f]) => window.setPersonFrame(b, f)", [bg_u, fg_u])
-                page.evaluate("([t, ha]) => window.renderAt(t, ha)", [t, feeder.active])
-                raw = cdp.send("Page.captureScreenshot", {"format": "png", "fromSurface": True})["data"]
-                proc.stdin.write(base64.b64decode(raw))
+                proc.stdin.write(capture_frame_png(t))
                 if (i + 1) % max(1, args.fps * 2) == 0 or i == total_frames - 1:
                     print(f"  progress: {i+1}/{total_frames} ({(i+1)*100/total_frames:.0f}%)", flush=True)
             proc.stdin.close()
@@ -426,6 +560,7 @@ def main():
                 raise SystemExit(f"ffmpeg exited with code {rc}")
         finally:
             feeder.close()
+            screen_feeder.close()
             browser.close()
             if tmp_audio and tmp_audio.exists():
                 tmp_audio.unlink(missing_ok=True)

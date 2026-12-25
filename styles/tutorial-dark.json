@@ -1,0 +1,55 @@
+{
+  "id": "tutorial-dark",
+  "name": "暗黑实操教程标杆风（斜铺品牌暗纹 + 手绘红圈红划线 + 2.5x微距录屏 + 双栏实时预览）",
+  "palette": {
+    "bg": "#0F1012",
+    "bg2": "#18191D",
+    "surface": "#FFFFFF",
+    "surfaceSolid": "#1A1B1F",
+    "border": "rgba(255,255,255,0.16)",
+    "ink": "#FFFFFF",
+    "muted": "#9CA3AF",
+    "accent": "#EF4444",
+    "accent2": "#22C55E",
+    "gold": "#FACC15",
+    "markerRed": "#EF4444"
+  },
+  "watermark": {
+    "enabled": true,
+    "text": "KANVIS",
+    "opacity": 0.068
+  },
+  "typography": {
+    "zhFont": "NotoSansSC",
+    "enFont": "Segoe UI Black",
+    "weight": 900,
+    "subtitleStyle": "dark-pill"
+  },
+  "motion": {
+    "defaultSpring": "snappy",
+    "cameraSpring": "camera",
+    "cameraBreathingScale": 1.022,
+    "motionBlurSubframes": 3
+  },
+  "postfx": {
+    "bloomOpacity": 0.08,
+    "vignetteStrength": 0.28,
+    "grainOpacity": 0.028,
+    "saturation": 1.0
+  },
+  "person": {
+    "pipSize": 196,
+    "pipTop": 34,
+    "pipRight": 88,
+    "splitShiftX": -320
+  },
+  "defaultSfx": {
+    "cut": "whoosh-short",
+    "impact": "pop",
+    "ui": "click",
+    "annotation": "whoosh-short",
+    "metric": "sting",
+    "confirm": "confirm"
+  },
+  "recommendedLenses": ["KD-31", "KD-32", "KD-33", "KD-34", "KD-35", "KD-36", "KD-37"]
+}
