@@ -1,16 +1,16 @@
 ---
 name: kanvis-cut
-description: Kanvis Cut v4.0 — 开源 AI 动效剪辑 Skill（MIT 100% 原创 · 可商用）。专为 WorkBuddy、Codex、Claude Code、Antigravity 等 AI 助手打造：一句话将口播视频、字幕或录屏编排为 37 套电影级 2D/3D 与实操教程动效镜头（KD-01..37）、6 套可插拔风格包（含 Screen-Studio 级 tutorial-dark）、确定性手绘红圈/红划线/微距录屏/全屏↔圆窗变形，并硬件直出 1080P MP4。触发词：kanvis-cut、用 Kanvis Cut 剪视频、AI 剪口播、做实操教程动效、加手绘红圈和微距放大、给口播配 3D 动效。
+description: Kanvis Cut v4.0 — 开源 AI 动效剪辑 Skill（Apache-2.0 100% 原创 · 可商用）。专为 WorkBuddy、Codex、Claude Code、Antigravity 等 AI 助手打造：一句话将口播视频、字幕或录屏编排为 37 套电影级 2D/3D 与实操教程动效镜头（KD-01..37）、6 套可插拔风格包（含光学微距实操风 tutorial-dark）、确定性手绘红圈/红划线/微距录屏/全屏↔圆窗变形，并硬件直出 1080P MP4。触发词：kanvis-cut、用 Kanvis Cut 剪视频、AI 剪口播、做实操教程动效、加手绘红圈和微距放大、给口播配 3D 动效。
 ---
 
-# Kanvis Cut v4.0 · 开源 AI 动效剪辑 Skill（MIT）
+# Kanvis Cut v4.0 · 开源 AI 动效剪辑 Skill（Apache-2.0）
 
 > **开源仓库**：https://github.com/Kanvis-chen/kanvis-cut  
 > **官方网站**：https://kanvis-chen.github.io/kanvis-site/  
 > **配套可视化剪辑工作台**：https://github.com/Kanvis-chen/kanvis-studio-3.0  
 > **可选大模型 API 国内直连中转（按量计费、免海外卡）**：https://maxapi.vip/register?aff=JnG8
 
-Kanvis Cut 是一套 **100% MIT 洁净室原创**的确定性 AI 视频动效剪辑引擎。用户给一段口播视频、录屏素材或字幕稿，由 AI 助手规划结构化 `plan.json` 分镜，调用本地 Playwright + Three.js + FFmpeg 引擎一键输出电影级 1080P 30/60fps MP4。
+Kanvis Cut 是一套 **100% Apache-2.0 洁净室原创**的确定性 AI 视频动效剪辑引擎。用户给一段口播视频、录屏素材或字幕稿，由 AI 助手规划结构化 `plan.json` 分镜，调用本地 Playwright + Three.js + FFmpeg 引擎一键输出电影级 1080P 30/60fps MP4。
 
 ---
 
@@ -58,12 +58,12 @@ pip install rembg onnxruntime
 - **Classic 卡片与图表（`KD-01`～`KD-15`）**：电影开场 / 巨型滚数 / 三联卡 / 左右对比 / 荧光引文 / 暗黑终端 / 三节点链路 / 柱状图 / 折线拐点 / 聚光清单 / 3D 翻牌 / 印章砸落 / 无限画布 / 窗口聚焦 / 落版 CTA。
 - **口播 + PBR 3D + 2.5D 微交互（`KD-16`～`KD-22`）**：360° 圆柱胶片墙 / 身后轨道+夹心大字 / PBR 包装盒 / Fresnel 金属玻璃徽标 / 2.5D 一镜到底巡航 / AI 助手沙盘 / 30fps 人声 RMS 声波+叠卡。
 - **冰晶 3D 与微距包装（`KD-23`～`KD-30`）**：双标连线+光柱扫屏 / Fresnel 透明冰晶 3D 字母片头 / 银紫星芒数字 / 身后图标爆发 / 2.5x 微距 UI / 权限盾牌 / 打字机指令卡 / 10 段立体比例环图。
-- **实操教程与 Screen-Studio 套件（`KD-31`～`KD-37` · v4.0 新增）**：
+- **实操教程与光学微距录屏套件（`KD-31`～`KD-37` · v4.0 新增）**：
   - `KD-31` 三明治人后双大字 + 倾斜剪辑时间轴/波形 + 红色播放头扫屏（配 `person: "behind"`）
   - `KD-32` 60 刻度圆环表盘计时器 + 红划线重点 + 3 卡扇形展开 + 冲进卡片转场
   - `KD-33` 3D 微斜暗黑卡片网格聚光横移 + 手绘红圈 + 详情弹窗单形展开
   - `KD-34` 口播悬浮微斜胶囊 / 提问贴纸 / 红星闪呼出 / IP 白底斜贴纸落版
-  - `KD-35` Screen-Studio 微距实操大舞台（暗纹底板 + 多停靠点 `log-zoom` + 真实录屏 `--screen` 或截图 + 手绘红圈/红划线/点击水波纹/文件拖拽）
+  - `KD-35` 光学微距实操大舞台（暗纹底板 + 多停靠点 `log-zoom` + 真实录屏 `--screen` 或截图 + 手绘红圈/红划线/点击水波纹/文件拖拽）
   - `KD-36` 微距跟随光标打字机 + 单窗一分为二双栏实时指令联动预览
   - `KD-37` 多素材叠卡 → 动态手绘箭头 → 技能复用卡片点击打勾微交互
 
@@ -102,11 +102,11 @@ python scripts/render.py \
 python scripts/qa_check.py final_1080p.mp4 --expect-duration 50
 ```
 
-> **可视化精修提示**：如果希望像剪映一样在时间轴上鼠标拖拽调整图层、一键加 3D 倾斜与放大镜，可搭配开源桌面工作台 **[Kanvis Studio 3.0](https://github.com/Kanvis-chen/kanvis-studio-3.0)** 使用。
+> **可视化精修提示**：如果希望在可视化多轨时间轴上鼠标拖拽调整图层、一键加 3D 倾斜与放大镜，可搭配开源桌面工作台 **[Kanvis Studio 3.0](https://github.com/Kanvis-chen/kanvis-studio-3.0)**（[桌面完整版一键下载](https://github.com/Kanvis-chen/kanvis-studio-updates/releases/latest)）使用。
 
 ---
 
 ## 五、开源协议与版权合规声明
 
-- 本 Skill 全仓核心代码均为 **MIT 100% 原创洁净室实现**，第三方运行时（Three.js / postprocessing / troika-three-text / Poly Haven CC0 HDRI）均经过 MIT / Zlib / CC0 许可核验，详见 `THIRD_PARTY_NOTICES.md`。
+- 本 Skill 全仓核心代码均为 **Apache-2.0 100% 原创洁净室实现**，第三方运行时（Three.js / postprocessing / troika-three-text / Poly Haven CC0 HDRI）均经过 MIT / Zlib / CC0 许可核验，详见 `NOTICE` 与 `THIRD_PARTY_NOTICES.md`。
 - 严禁在对外商用视频中混入他人未授权原画、水印或第三方创作者名称；可通过 `.env` 的 `KANVIS_FORBIDDEN_TOKENS` 配置自定义合规词拦截。

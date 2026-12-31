@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Cut v4.0 — Unified 37-Lens Deterministic Video Renderer (MIT).
+"""Kanvis Cut v4.0 — Unified 37-Lens Deterministic Video Renderer (Apache-2.0).
 
 Features:
 - 37 Mother Lenses (KD-01..KD-37) & 6 Style Packs (incl. `tutorial-dark`)

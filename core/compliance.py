@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Cut v4.0 — Portable Copyright Hygiene Guard & Brand Asset Resolver (MIT)."""
+"""Kanvis Cut v4.0 — Portable Copyright Hygiene Guard & Brand Asset Resolver (Apache-2.0)."""
 import json
 import os
 import shutil

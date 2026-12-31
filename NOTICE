@@ -1,0 +1,21 @@
+Kanvis Cut v4.0
+Copyright 2026 Kanvis Chen and Kanvis Cut Contributors
+
+This product includes software developed by Kanvis Chen
+(https://kanvis-chen.github.io/kanvis-site/ | https://github.com/Kanvis-chen/kanvis-cut).
+
+Trademark Notice (Apache License 2.0, Section 6)
+------------------------------------------------
+The names "Kanvis", "Kanvis Cut", "Kanvis Director", "Kanvis Studio", and
+associated logos are trademarks and brand identifiers of Kanvis Chen. Except as
+required for reasonable and customary use in describing the origin of this Work
+and reproducing this NOTICE file, the Apache License 2.0 does not grant
+permission to use these marks or imply official endorsement of modified
+distributions.
+
+Third-Party Attributions
+------------------------
+This repository bundles permissive open-source runtime libraries (Three.js under
+MIT, pmndrs/postprocessing under Zlib, troika-three-text under MIT, and Poly
+Haven CC0 HDRI). Full third-party license texts and attribution notices are
+preserved in THIRD_PARTY_NOTICES.md and engine/vendor/*/LICENSE*.

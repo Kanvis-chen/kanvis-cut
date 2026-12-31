@@ -1,5 +1,5 @@
 /*
- * Kanvis Director v4.0 — Tutorial, Screen-Studio Macro & Kinetic Lenses (KD-31 .. KD-37) (MIT)
+ * Kanvis Director v4.0 — Tutorial, Optical Macro Stage & Kinetic Lenses (KD-31 .. KD-37) (Apache-2.0)
  *
  * 100% original Kanvis clean-room deterministic lenses driven strictly by (shot, u, localT, ctx).
  * Dependencies: core/springs.js (KanvisSpring), core/rough_annotations.js (KanvisRough).
@@ -9,7 +9,7 @@
  *   KD-32 dial_counter_stack     60-tick stopwatch dial + red underline headline + 3 stepped cards + zoom-through
  *   KD-33 card_grid_spotlight    3D tilted dark card grid spotlight carousel + rough red circle + modal morph
  *   KD-34 talking_callout_stack  Talking-head kinetic stickers (download-stack / question-sticker / punch-star / ip-signoff)
- *   KD-35 tutorial_macro_stage   Screen-Studio dark watermark stage + log-zoom camera stops + rough annotations + drag file
+ *   KD-35 tutorial_macro_stage   Optical dark watermark stage + log-zoom camera stops + rough annotations + drag file
  *   KD-36 macro_typewriter_split Camera-tracking macro typewriter + one-shape morph into live reactive split preview
  *   KD-37 workflow_reuse_check   Multi-material video stack -> animated arrow -> skill card click-to-check micro-interaction
  */
@@ -520,7 +520,7 @@
     }
 
     // =========================================================================
-    // KD-35: Screen-Studio Tutorial Macro Stage (Watermark + Multi-Stop Log-Zoom + Rough Annotations + Drag File)
+    // KD-35: Optical Tutorial Macro Stage (Watermark + Multi-Stop Log-Zoom + Rough Annotations + Drag File)
     // =========================================================================
     if (id === "KD-35") {
       // Normalize stops: support OpenScreen-style (focusX, focusY in [0..1]) auto-clamped to viewport edges!

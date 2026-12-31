@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Director v2.0 — Automated Quality Assurance Gate (MIT)."""
+"""Kanvis Director v2.0 — Automated Quality Assurance Gate (Apache-2.0)."""
 import argparse
 import json
 import re

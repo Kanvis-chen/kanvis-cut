@@ -1,5 +1,5 @@
 /*
- * Kanvis Director v3.5 — Shared Three.js PBR Studio HDRI, Fresnel Crystal Glass & 3D Extruded Typography Builder (MIT)
+ * Kanvis Director v3.5 — Shared Three.js PBR Studio HDRI, Fresnel Crystal Glass & 3D Extruded Typography Builder (Apache-2.0)
  * Dependency: Three.js r160 (MIT) — see THIRD_PARTY_NOTICES.md
  */
 (function (global) {

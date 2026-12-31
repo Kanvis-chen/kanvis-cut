@@ -2,16 +2,18 @@
   <img src="assets/kanvis-cut-icon.svg" alt="Kanvis Cut" width="88" />
 </p>
 
-<h1 align="center">🎬 Kanvis Cut v4.0 — 开源 AI 动效剪辑 Skill（MIT · 可商用）</h1>
+<h1 align="center">🎬 Kanvis Cut v4.0 — 开源 AI 动效剪辑 Skill（Apache-2.0 · 可商用）</h1>
 
 <p align="center">
   <strong>一句话让 WorkBuddy / Codex / Claude Code / Antigravity 自动剪口播、加字幕、配 37 套电影级 2D/3D 与实操教程动效</strong>
 </p>
 
 <p align="center">
+  <a href="https://github.com/Kanvis-chen/kanvis-studio-updates/releases/latest"><strong>⚡ 免费桌面完整版下载</strong></a>
+  &nbsp;·&nbsp;
   <a href="https://kanvis-chen.github.io/kanvis-site/"><strong>🌐 官方网站 (Kanvis Site)</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/Kanvis-chen/kanvis-studio-3.0"><strong>🖥️ 配套桌面剪辑工作台 (Kanvis Studio 3.0)</strong></a>
+  <a href="https://github.com/Kanvis-chen/kanvis-studio-3.0"><strong>🖥️ 开源工作台 (Kanvis Studio 3.0)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://maxapi.vip/register?aff=JnG8"><strong>⚡ 国内直连 API 通道 (MaxAPI · 可选)</strong></a>
   &nbsp;·&nbsp;
@@ -27,14 +29,14 @@
 ## ✨ v4.0 核心能力
 
 - **37 套确定性母镜头（`KD-01` ～ `KD-37`）**：
-  - **v4.0 全新实操教程套件（`KD-31`～`KD-37`）**：三明治人后剪辑时间轴/红色播放头、60 刻度表盘 + 3 卡扇形展开、3D 微斜卡片网格聚光、Screen-Studio 级 2.5x 光学 `log-zoom` 微距录屏、跟随光标打字机 + 双栏实时指令联动预览、多素材→手绘箭头→技能一键复用卡；
+  - **v4.0 全新实操教程套件（`KD-31`～`KD-37`）**：三明治人后剪辑时间轴/红色播放头、60 刻度表盘 + 3 卡扇形展开、3D 微斜卡片网格聚光、2.5x 光学 `log-zoom` 微距录屏舞台、跟随光标打字机 + 双栏实时指令联动预览、多素材→手绘箭头→技能一键复用卡；
   - **经典商业与 3D 冰晶套件（`KD-01`～`KD-30`）**：360° 圆柱胶片墙、PBR 包装盒、Fresnel 透明冰晶 3D 字母片头、2.5D 一镜到底巡航、30fps 人声 RMS 声波、10 段立体比例环图等。
 - **6 套可插拔风格包（`styles/*.json`）**：`tutorial-dark`（v4.0 主推实操暗黑）、`warm-titanium`、`dark-studio`、`cyber-violet`、`editorial`、`swiss`。
 - **确定性手绘笔触 + 电影级运动质感**：
   - 零 `Math.random()` 确定性种子手绘引擎（`core/rough_annotations.js`）：双笔触红圈、斜刷红划线、手绘箭头、三撇爆闪、点击水波纹；
   - 多目标叠加弹簧 `Track` + 光学 `log-zoom`（`core/springs.js`）+ 全屏↔右上角圆窗平滑变形（`window-to-pip` / `pip-to-window`）+ 180° 快门子帧动态模糊（`--motion-blur 3|5`）。
 - **双路零延迟视频喂入**：同时支持 `--avatar <口播.mp4>`、`--matte <动态抠像.mp4>` 与 `--screen <真实软件录屏.mp4>`，零 `file://` CORS 污染。
-- **100% MIT 原创可商用**：零 AGPL / 非商用依赖（完整许可清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），内置纯数学无版权氛围底乐生成器（`--auto-bgm`）与成片死帧/黑屏质检（`scripts/qa_check.py`）。
+- **100% Apache-2.0 原创可商用**：零 AGPL / 非商用依赖（完整许可清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），内置纯数学无版权氛围底乐生成器（`--auto-bgm`）与成片死帧/黑屏质检（`scripts/qa_check.py`）。
 
 ---
 
@@ -102,7 +104,7 @@ python scripts/render.py \
 
 ## 🖥️ 搭配 Kanvis Studio 桌面剪辑工作台
 
-如果你更习惯像剪映一样可视化拖拽时间轴、画布打点让 AI 改片、一键加 3D 倾斜与局部放大镜，推荐搭配配套桌面端 **[Kanvis Studio 3.0](https://github.com/Kanvis-chen/kanvis-studio-3.0)**（内置 MCP 一键连接 WorkBuddy / Codex / Gemini / Claude Code，并内置 MaxAPI 应用内一键直连）。
+如果你更习惯可视化拖拽多轨时间轴、画布打点让 AI 改片、一键加 3D 倾斜与局部放大镜，推荐搭配配套桌面端 **[Kanvis Studio 3.0](https://github.com/Kanvis-chen/kanvis-studio-3.0)**（免配环境桌面版一键下载：[Releases](https://github.com/Kanvis-chen/kanvis-studio-updates/releases/latest)），内置 MCP 一键连接 WorkBuddy / Codex / Gemini / Claude Code，并支持自有 API 或国内直连通道。
 
 ---
 
@@ -121,7 +123,7 @@ kanvis-cut/
 │   ├── three_core.js          # Three.js PBR / 3D 挤出中文字基础层
 │   └── compliance.py          # 版权卫生门禁与本地图标解析
 ├── lenses/
-│   ├── tutorial_lenses.js     # v4.0 实操教程与 Screen-Studio 套件（KD-31..37）
+│   ├── tutorial_lenses.js     # v4.0 实操教程与光学微距录屏套件（KD-31..37）
 │   ├── crystal_stage.js       # 冰晶 2.5D/UI 套件
 │   └── crystal_three.js       # Three.js 菲涅尔透明冰晶 3D 套件
 ├── styles/                    # 6 套可插拔风格包（tutorial-dark 等）
@@ -132,10 +134,11 @@ kanvis-cut/
 │   ├── render.py              # 确定性 MP4 / 静帧渲染器
 │   └── qa_check.py            # 成片物理与死帧质量门禁
 ├── examples/                  # v3 / v4 示例分镜 JSON
-├── LICENSE                    # MIT License
+├── LICENSE                    # Apache License 2.0
+├── NOTICE                     # 版权与商标声明
 └── THIRD_PARTY_NOTICES.md     # 第三方开源许可声明
 ```
 
 ## 📄 License
 
-[MIT License](LICENSE) — 允许个人学习、二次开发与商业项目使用（请保留原作者版权声明与 `THIRD_PARTY_NOTICES.md`）。
+[Apache License 2.0](LICENSE) — 允许个人学习、二次开发与商业项目使用（请保留原作者版权声明、[NOTICE](NOTICE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。

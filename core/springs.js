@@ -1,5 +1,5 @@
 /*
- * Kanvis Director v4.0 — Deterministic Analytical Spring, Superposition Track & Log-Zoom Library (MIT)
+ * Kanvis Director v4.0 — Deterministic Analytical Spring, Superposition Track & Log-Zoom Library (Apache-2.0)
  * Zero dependencies, 100% seek-safe (pure function of elapsed seconds t).
  *
  * Includes:
@@ -27,7 +27,7 @@
     punchy: { stiffness: 280, damping: 16, mass: 1.0 },     // giant word/sticker overshoot
     heavy:  { stiffness: 190, damping: 19, mass: 1.25 },    // 3D box / extruded slab slam
     smooth: { stiffness: 160, damping: 24, mass: 1.0 },     // camera pan / zoom-out settle
-    camera: { stiffness: 170, damping: 26.1, mass: 1.0 },   // critically damped Screen-Studio camera (zero wobble)
+    camera: { stiffness: 170, damping: 26.1, mass: 1.0 },   // critically damped optical macro camera (zero wobble)
     gentle: { stiffness: 120, damping: 20, mass: 1.0 }      // floating card drift
   };
 

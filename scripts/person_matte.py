@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Cut v4.0 — Temporal-Smoothed Dynamic Person Alpha Matte Generator (MIT).
+"""Kanvis Cut v4.0 — Temporal-Smoothed Dynamic Person Alpha Matte Generator (Apache-2.0).
 
 Eliminates static-mask hand clipping in sandwich typography & 3D orbit shots by running
 per-frame human segmentation (`u2net_human_seg`) with temporal EMA smoothing and encoding

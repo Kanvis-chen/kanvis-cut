@@ -1,6 +1,6 @@
 /*
  * Kanvis Crystal Motion — Parameterized Three.js Deterministic 3D Engine (v1.0)
- * Copyright (c) 2026 Kanvis Studio (MIT License)
+ * Copyright (c) 2026 Kanvis Studio (Apache-2.0 License)
  * Dependency: Three.js (MIT License) — see THIRD_PARTY_NOTICES.md
  *
  * 100% seek-safe (zero requestAnimationFrame, zero Math.random, zero Date.now).

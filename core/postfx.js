@@ -1,5 +1,5 @@
 /*
- * Kanvis Director v3.5 — Deterministic Cinematic Post-FX Overlay Helpers (MIT)
+ * Kanvis Director v3.5 — Deterministic Cinematic Post-FX Overlay Helpers (Apache-2.0)
  * Provides lightweight CSS/SVG/Canvas film grain, anamorphic bloom glow,
  * optical vignette, subtle chromatic edge fringe, and diagonal light-sweep transitions.
  */

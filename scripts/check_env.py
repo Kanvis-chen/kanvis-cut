@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kanvis Cut v4.0 — Transparent Environment & Optional API Preflight Check (MIT)."""
+"""Kanvis Cut v4.0 — Transparent Environment & Optional API Preflight Check (Apache-2.0)."""
 import importlib.util
 import os
 import shutil

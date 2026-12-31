@@ -1,5 +1,5 @@
 /*
- * Kanvis Director v4.0 — Deterministic Hand-Drawn Organic SVG Annotation Engine (MIT)
+ * Kanvis Director v4.0 — Deterministic Hand-Drawn Organic SVG Annotation Engine (Apache-2.0)
  *
  * 100% original Kanvis clean-room deterministic Bezier jitter engine (inspired by the hand-drawn
  * annotation paradigm of rough-stuff/rough & rough-notation, MIT).
@@ -210,7 +210,7 @@
   }
 
   /**
-   * Screen-Studio style expanding click ripple ring.
+   * Optical macro stage expanding click ripple ring.
    */
   function svgClickRipple(x, y, progress, opts) {
     const p = clamp(progress);

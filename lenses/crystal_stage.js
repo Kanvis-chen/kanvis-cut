@@ -1,6 +1,6 @@
 /*
  * Kanvis Crystal Motion — Universal JSON-Driven HyperFrames Runtime (v1.0)
- * Copyright (c) 2026 Kanvis Studio (MIT License)
+ * Copyright (c) 2026 Kanvis Studio (Apache-2.0 License)
  *
  * Renders 8 modular cinema motion primitives purely from window.__CRYSTAL_PLAN__:
  *   CM-01 dual_badge_arc      | CM-02 crystal_3d_intro
@@ -221,19 +221,19 @@
         { name: "📁 core-engine", meta: "1 hour ago" },
         { name: "📁 motion-presets", meta: "yesterday" },
         { name: "📁 examples", meta: "1 hour ago", highlight: true },
-        { name: "📄 LICENSE (MIT)", meta: "verified" }
+        { name: "📄 LICENSE (Apache-2.0)", meta: "verified" }
       ]).map(r => `<div class="cm-ui-row ${r.highlight ? "hi" : ""}"><span>${esc(r.name)}</span><span style="color:#64748b;">${esc(r.meta)}</span></div>`).join("");
 
       const bgContent = d.image
         ? `<img src="${esc(d.image)}" alt="" style="width:1920px;height:1080px;object-fit:cover;" />`
         : `<div class="cm-ui-mock">
-             <div class="cm-ui-bar"><strong>${esc(d.appTitle || "Open Source Workspace")}</strong><span style="opacity:0.7;">${esc(d.appSub || "Public · MIT")}</span></div>
+             <div class="cm-ui-bar"><strong>${esc(d.appTitle || "Open Source Workspace")}</strong><span style="opacity:0.7;">${esc(d.appSub || "Public · Apache-2.0")}</span></div>
              <div class="cm-ui-body">
                <div class="cm-ui-panel">${rows}</div>
                <div class="cm-ui-side">
                  <div style="font-size:28px;font-weight:800;color:#0f172a;">About</div>
                  <div style="font-size:21px;color:#475569;line-height:1.5;">${esc(d.about || "Modular high-craft motion graphics workflow.")}</div>
-                 <div style="font-size:22px;font-weight:800;color:#6d28d9;">⚖️ ${esc(d.license || "MIT License")}</div>
+                 <div style="font-size:22px;font-weight:800;color:#6d28d9;">⚖️ ${esc(d.license || "Apache-2.0 License")}</div>
                  <div style="font-size:22px;color:#334155;">★ ${esc(d.stars || "121k stars")}</div>
                </div>
              </div>
@@ -253,7 +253,7 @@
       const ptr = el.querySelector(".js-ptr");
       const stops = d.stops || [
         { at: 0.0, scale: 1.0, tx: 0, ty: 0, cursorX: 1320, cursorY: 680 },
-        { at: 1.0, scale: 2.45, tx: -580, ty: 80, spotTag: "开源许可", spotText: "⚖️ MIT License", cursorX: 1050, cursorY: 560 }
+        { at: 1.0, scale: 2.45, tx: -580, ty: 80, spotTag: "开源许可", spotText: "⚖️ Apache-2.0 License", cursorX: 1050, cursorY: 560 }
       ];
       return (t) => {
         const active = t >= t0 && t < t1;
